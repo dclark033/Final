@@ -8,20 +8,19 @@ import javax.swing.JPanel;
 
 public class GamePanel extends JPanel implements Runnable{
     //setup
-    int gridWidth = 10;
-    int gridHeight = 10;
+    int gridWidth = 1280;
+    int gridHeight = 704;
     Thread gameThread;
     int mapWidth = 20;
     int mapHeight = 22;
     int tileWidth = 64;
     int tileHeight = 32;
-    Tile map[][] = new Tile[mapHeight][mapWidth];
-    GridNode grid[][] = new GridNode[gridHeight][gridWidth];
+    GridNode gridNodes[][] = new GridNode[gridWidth][gridHeight];
     int resourcesCollected = 0;
     int nextEntityID = 0;
     KeyHandler keyHandler= new KeyHandler();
     MapLoader mapLoader = new MapLoader(this);
-
+    Pathing pathing;
 
     //test findPath
     // PathingNode[][] node = new PathingNode[10][10];
@@ -50,6 +49,16 @@ public class GamePanel extends JPanel implements Runnable{
         //         this.add(node[i][j]);
         //     }
         // }
+
+        //test entity
+        for (int i=0; i < gridWidth; i++){
+            for (int j=0; j < gridHeight; j++){
+                gridNodes[i][j] = new GridNode();
+            }
+        }
+        Entity testE = new Entity(nextEntityID, true, 100, 100);
+        gridNodes[100][100].contained = testE;
+        pathing = new Pathing();
     }
     //implement Runnable
     @Override
@@ -64,7 +73,7 @@ public class GamePanel extends JPanel implements Runnable{
             lastTime = currentTime;
             if (delta >= 1){
                 update();
-                //repaint();
+                repaint();
                 delta--;
             }
         }
@@ -75,9 +84,9 @@ public class GamePanel extends JPanel implements Runnable{
     }
     //update logic
     public void update(){
-        for (int i=0; i < gridHeight - 1; i++){
-            for (int j=0; j < gridWidth; j++){
-                if(grid[i][j] != null){grid[i][j].update();}
+        for (int i=0; i < gridWidth - 1; i++){
+            for (int j=0; j < gridHeight; j++){
+                if(gridNodes[i][j] != null){gridNodes[i][j].update(pathing);}
             }
         }
 
@@ -105,22 +114,22 @@ public class GamePanel extends JPanel implements Runnable{
             }
         }
         //draw unit
-        // for (int i=0; i < gridHeight - 1; i++){
-        //     for (int j=0; j < gridWidth; j++){
-        //         if (grid[i][j] != null) {
-        //             if (grid[i][j].contained != null) {
-        //             grid[i][j].contained.draw(g2,this);}
-        //         }
-        //     }
-        // }
+        for (int i=0; i < gridWidth - 1; i++){
+            for (int j=0; j < gridHeight; j++){
+                if (gridNodes[i][j] != null) {
+                    if (gridNodes[i][j].contained != null) {
+                    gridNodes[i][j].contained.draw(g2,this);}
+                }
+            }
+        }
         //draw UI
         //end
         g2.dispose();
     }
     //move unit
     public void moveUnit (int[] startPoint, int[] endPoint) {
-        grid[endPoint[0]][endPoint[1]].contained = grid[startPoint[0]][startPoint[1]].contained;
-        grid[startPoint[0]][startPoint[1]].contained = null;
+        gridNodes[endPoint[0]][endPoint[1]].contained = gridNodes[startPoint[0]][startPoint[1]].contained;
+        gridNodes[startPoint[0]][startPoint[1]].contained = null;
     }
     //pathing system
     // private void setStartNode(int x, int y) {
@@ -258,9 +267,9 @@ public class GamePanel extends JPanel implements Runnable{
     public void checkVision(int radius, int x, int y) {
         for (int i= x- radius; i < x + radius -1; i++){
             for (int j= y - radius; j < y + radius -1; j++){
-                if (grid[i][j].contained != null) {
-                    if (grid[i][j].contained.playerUnit == true) {
-                        grid[i][j].contained.visible = true;
+                if (gridNodes[i][j].contained != null) {
+                    if (gridNodes[i][j].contained.playerUnit == true) {
+                        gridNodes[i][j].contained.visible = true;
                         i = x + radius -1;
                         j = y + radius -1;
                     }

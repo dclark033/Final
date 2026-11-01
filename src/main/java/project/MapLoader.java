@@ -55,7 +55,6 @@ public class MapLoader {
                     row ++;
                 }
             }
-            // System.out.print
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -80,7 +79,6 @@ public class MapLoader {
                     row ++;
                 }
             }
-            // System.out.print
         } catch (Exception e) {
             e.printStackTrace();
         }

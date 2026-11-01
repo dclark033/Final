@@ -4,12 +4,12 @@ public class GridNode {
     public Entity contained;
     //constructor
     public GridNode () {
-        //do a thing
+        contained = null;
     }
     //update
-    public void update() {
+    public void update(Pathing pathing) {
         if (contained != null) {
-            contained.update();
+            contained.update(pathing);
         }
     }
 }
