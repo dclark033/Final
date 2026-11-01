@@ -27,7 +27,7 @@ public class Pathing {
         targetNode = nodes[x][y];
     }
     private void search () {
-        while (!reached && steps < 20000000){
+        while (!reached && steps < 200000000){
             int x = currentNode.col;
             int y = currentNode.row;
             //update current node
@@ -37,9 +37,9 @@ public class Pathing {
             //open the surrounding nodes
             if (y+1 < 704){openNode(nodes[x][y+1]);}
             if (y-1 >= 0){openNode(nodes[x][y-1]);}
-            if (x+1 <= 1280){openNode(nodes[x+1][y]);}
-            if (x+1 <= 1280 && y+1 < 704){openNode(nodes[x+1][y+1]);}
-            if (x+1 <= 1280 && y-1 >= 0){openNode(nodes[x+1][y-1]);}
+            if (x+1 < 1280){openNode(nodes[x+1][y]);}
+            if (x+1 < 1280 && y+1 < 704){openNode(nodes[x+1][y+1]);}
+            if (x+1 < 1280 && y-1 >= 0){openNode(nodes[x+1][y-1]);}
             if (x-1 >= 0){openNode(nodes[x-1][y]);}
             if (x-1 >= 0 && y+1 < 704){openNode(nodes[x-1][y+1]);}
             if (x-1 >= 0 && y-1 >= 0){openNode(nodes[x-1][y-1]);}
@@ -97,7 +97,7 @@ public class Pathing {
             }
         }
         //search
-        while (!reached && steps < 20000000) {
+        while (!reached && steps < 200000000) {
             //set costs
             if (currentNode.col-1 >= 0 && currentNode.row-1 >= 0){
                 nodes[currentNode.col-1][currentNode.row-1].gCost+=14;
@@ -139,10 +139,8 @@ public class Pathing {
             returnPath.add(currant);
         }
         while (currant.col != startNode.col && currant.row != startNode.row) {
+            returnPath.add(0, currant);
             currant = currant.parent;
-            if (currant != startNode) {
-                returnPath.add(currant);
-            }
         }
         return returnPath;
     }

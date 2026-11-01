@@ -1,4 +1,5 @@
 package project;
+
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -18,7 +19,7 @@ public class GamePanel extends JPanel implements Runnable{
     GridNode gridNodes[][] = new GridNode[gridWidth][gridHeight];
     int resourcesCollected = 0;
     int nextEntityID = 0;
-    KeyHandler keyHandler= new KeyHandler();
+    //KeyHandler keyHandler= new KeyHandler();
     MapLoader mapLoader = new MapLoader(this);
     Pathing pathing;
 
@@ -72,7 +73,7 @@ public class GamePanel extends JPanel implements Runnable{
             delta += (currentTime - lastTime) / drawInterval;
             lastTime = currentTime;
             if (delta >= 1){
-                update();
+                update(delta);
                 repaint();
                 delta--;
             }
@@ -83,10 +84,10 @@ public class GamePanel extends JPanel implements Runnable{
         gameThread.start();
     }
     //update logic
-    public void update(){
+    public void update(double delta){
         for (int i=0; i < gridWidth - 1; i++){
             for (int j=0; j < gridHeight; j++){
-                if(gridNodes[i][j] != null){gridNodes[i][j].update(pathing);}
+                if(gridNodes[i][j] != null){gridNodes[i][j].update(pathing, delta, this);}
             }
         }
 
@@ -128,8 +129,12 @@ public class GamePanel extends JPanel implements Runnable{
     }
     //move unit
     public void moveUnit (int[] startPoint, int[] endPoint) {
-        gridNodes[endPoint[0]][endPoint[1]].contained = gridNodes[startPoint[0]][startPoint[1]].contained;
-        gridNodes[startPoint[0]][startPoint[1]].contained = null;
+        if (startPoint[0] != endPoint[0] && startPoint[1] != endPoint[1]) {
+            gridNodes[startPoint[0]][startPoint[1]].contained.gridX = endPoint[0];
+            gridNodes[startPoint[0]][startPoint[1]].contained.gridY = endPoint[1];
+            gridNodes[endPoint[0]][endPoint[1]].contained = gridNodes[startPoint[0]][startPoint[1]].contained;
+            gridNodes[startPoint[0]][startPoint[1]].contained = null;   
+        }
     }
     //pathing system
     // private void setStartNode(int x, int y) {

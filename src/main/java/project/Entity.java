@@ -20,7 +20,8 @@ public class Entity {
     public int targetLocationX;
     public int targetLocationY;
     public BufferedImage[] images = new BufferedImage[8];
-    int lastChanged = 0;
+    //int speed = 20;
+
     @SuppressWarnings("CallToPrintStackTrace")
     public Entity (int i, boolean player, int x, int y) {
         id = i;
@@ -40,7 +41,8 @@ public class Entity {
             e.printStackTrace();
         }
     }
-    public void update(Pathing pathing){
+    public void update(Pathing pathing,double delta, GamePanel gamePanel){
+        facing = (facing + 1) % 8;
         if (path == null) {
             path = pathing.findPath(gridX, gridY, targetLocationX, targetLocationY);
         }
@@ -50,14 +52,35 @@ public class Entity {
             if (targetLocationX == 100){targetLocationX = 1180;}
             else if (targetLocationX == 1180){targetLocationX = 100;}
             if (targetLocationY == 100){targetLocationY = 604;}
-            else if (targetLocationX == 604){targetLocationX = 100;}
+            else if (targetLocationY == 604){targetLocationY = 100;}
             path = pathing.findPath(gridX,gridY,targetLocationX,targetLocationY);
         }
-        else {
-            lastChanged++;
+        // int moved = 0;
+        // int pathIndex = 0;
+        // while (moved < (speed * delta / 100) && (pathIndex < path.size()-1)){
+        //         if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){facing = 7; moved +=14;}
+        //         else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row == path.get(pathIndex).row){facing = 0; moved +=10;}
+        //         else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){facing = 5; moved +=14;}
+        //         else if (path.get(pathIndex+1).col == path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){facing = 6; moved +=10;}
+        //         else if (path.get(pathIndex+1).col == path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){facing = 4; moved +=10;}
+        //         else if (path.get(pathIndex+1).col < path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){facing = 1; moved +=14;}
+        //         else if (path.get(pathIndex+1).col < path.get(pathIndex).col && path.get(pathIndex+1).row == path.get(pathIndex).row){facing = 2; moved +=10;}
+        //         else if (path.get(pathIndex+1).col < path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){facing = 3; moved +=14;}
+        //         pathIndex++;
+        //     }
+        // int[] startPoint = {gridX,gridY};
+        // int[] endPoint = {path.get(pathIndex).col,path.get(pathIndex).row};
+        // gamePanel.moveUnit(startPoint, endPoint);
+        // for (int i=0; i<pathIndex; i++){
+        //     path.remove(0);
+        // }
         }
-    }
     public void draw(Graphics2D graphics, GamePanel gamePanel){
-        graphics.drawImage(images[facing], gridX, gridY, null);
+        graphics.drawImage(images[facing], gridX - (images[facing].getWidth() / 2), gridY- (images[facing].getHeight() / 2), null);
+        if (path != null) {
+            for (int i=0; i<path.size()-1; i++){
+                graphics.drawLine(path.get(i).col, path.get(i).row, path.get(i+1).col, path.get(i+1).row);
+            }
+        }
     }
 }

@@ -1,13 +1,14 @@
 package project;
 
-@SuppressWarnings("LeakingThisInConstructor")
+@SuppressWarnings("unused")
 public class PathingNode {
+    
     PathingNode parent;
-    int col;
-    int row;
+    public int col;
+    public int row;
     int gCost;
     int hCost;
-    int fCost;
+    public int fCost;
     boolean solid;
     boolean open;
     boolean checked;

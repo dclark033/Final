@@ -7,9 +7,9 @@ public class GridNode {
         contained = null;
     }
     //update
-    public void update(Pathing pathing) {
+    public void update(Pathing pathing, double delta, GamePanel gamePanel) {
         if (contained != null) {
-            contained.update(pathing);
+            contained.update(pathing, delta, gamePanel);
         }
     }
 }
