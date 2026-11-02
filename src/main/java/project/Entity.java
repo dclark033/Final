@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import javax.imageio.ImageIO;
 
 public class Entity {
+    public HardPoint[] hardPoints;
     public int id;
     public boolean visible = true;
     public boolean playerUnit = true;
@@ -84,3 +85,4 @@ public class Entity {
         }
     }
 }
+

@@ -58,6 +58,8 @@ public class GamePanel extends JPanel implements Runnable{
             }
         }
         Entity testE = new Entity(nextEntityID, true, 100, 100);
+        Base testB = new Base(nextEntityID, true, 100,600);
+        gridNodes[100][600].contained = testB;
         gridNodes[100][100].contained = testE;
         pathing = new Pathing();
     }

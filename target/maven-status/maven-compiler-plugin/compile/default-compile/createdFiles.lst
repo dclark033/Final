@@ -1,3 +1,4 @@
+project\BuildItem.class
 project\Entity.class
 project\PathingNode.class
 project\MapLoader.class
@@ -6,4 +7,7 @@ project\Pathing.class
 project\KeyHandler.class
 project\GridNode.class
 project\GamePanel.class
+project\Base.class
 project\Tile.class
+project\Projectile.class
+project\HardPoint.class
