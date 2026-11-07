@@ -34,7 +34,7 @@ public class Base extends Entity {
 
     private void advanceQueue(){
         for (int i=0; i<5; i++){
-            if (queue[i+1] != null){
+            if (i+1 < 5 && queue[i+1] != null){
                 queue[0] = queue[1];
                 timer = queue[0].buildTime;
             }

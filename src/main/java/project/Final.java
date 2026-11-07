@@ -5,6 +5,8 @@
 package project;
 import javax.swing.JFrame;
 
+import static com.sun.java.accessibility.util.AWTEventMonitor.addMouseListener;
+
 /**
  *
  * @author Dallin
@@ -20,6 +22,8 @@ public class Final {
 
         //create game panel
         GamePanel gamePanel = new GamePanel();
+        gamePanel.addMouseListener(gamePanel);
+        addMouseListener(gamePanel);
         window.add(gamePanel);
         window.pack();
         window.setLocationRelativeTo(null);
