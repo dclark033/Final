@@ -27,44 +27,42 @@ public class Pathing {
         targetNode = nodes[x][y];
     }
     private void search () {
-        while (!reached && steps < 901120){
-            int x = currentNode.col;
-            int y = currentNode.row;
-            //update current node
-            currentNode.setChecked();
-            checked.add(currentNode);
-            open.remove(currentNode);
-            //open the surrounding nodes
-            if (y+1 < 704){openNode(nodes[x][y+1]);}
-            if (y-1 >= 0){openNode(nodes[x][y-1]);}
-            if (x+1 < 1280){openNode(nodes[x+1][y]);}
-            if (x+1 < 1280 && y+1 < 704){openNode(nodes[x+1][y+1]);}
-            if (x+1 < 1280 && y-1 >= 0){openNode(nodes[x+1][y-1]);}
-            if (x-1 >= 0){openNode(nodes[x-1][y]);}
-            if (x-1 >= 0 && y+1 < 704){openNode(nodes[x-1][y+1]);}
-            if (x-1 >= 0 && y-1 >= 0){openNode(nodes[x-1][y-1]);}
-            //find the next node
-            int bestNodeIndex = 0;
-            int bestNodeFCost = 99999;
-            for (int i=0; i<open.size(); i++) {
-                //check f cost
-                if (open.get(i).fCost < bestNodeFCost) {
+        int x = currentNode.col;
+        int y = currentNode.row;
+        //update current node
+        currentNode.setChecked();
+        checked.add(currentNode);
+        open.remove(currentNode);
+        //open the surrounding nodes
+        if (y+1 < 704){openNode(nodes[x][y+1]);}
+        if (y-1 >= 0){openNode(nodes[x][y-1]);}
+        if (x+1 < 1280){openNode(nodes[x+1][y]);}
+        if (x+1 < 1280 && y+1 < 704){openNode(nodes[x+1][y+1]);}
+        if (x+1 < 1280 && y-1 >= 0){openNode(nodes[x+1][y-1]);}
+        if (x-1 >= 0){openNode(nodes[x-1][y]);}
+        if (x-1 >= 0 && y+1 < 704){openNode(nodes[x-1][y+1]);}
+        if (x-1 >= 0 && y-1 >= 0){openNode(nodes[x-1][y-1]);}
+        //find the next node
+        int bestNodeIndex = 0;
+        int bestNodeFCost = 99999;
+        for (int i=0; i<open.size(); i++) {
+            //check f cost
+            if (open.get(i).fCost < bestNodeFCost) {
+                bestNodeIndex = i;
+                bestNodeFCost = open.get(i).fCost;
+            }
+            //if f cost the same
+            else if (open.get(i).fCost == bestNodeFCost) {
+                if (open.get(i).gCost < open.get(bestNodeIndex).gCost) {
                     bestNodeIndex = i;
-                    bestNodeFCost = open.get(i).fCost;
-                }
-                //if f cost the same
-                else if (open.get(i).fCost == bestNodeFCost) {
-                    if (open.get(i).gCost < open.get(bestNodeIndex).gCost) {
-                        bestNodeIndex = i;
-                    }
                 }
             }
-            currentNode = open.get(bestNodeIndex);
-            if (currentNode.col == targetNode.col && currentNode.row == targetNode.row) {
-                reached = true;
-            }
-            steps++;
         }
+        currentNode = open.get(bestNodeIndex);
+        if (currentNode.col == targetNode.col && currentNode.row == targetNode.row) {
+            reached = true;
+        }
+        steps++;
     }
     private void openNode (PathingNode node) {
         if (!node.open && !node.checked && !node.solid) {
@@ -84,11 +82,12 @@ public class Pathing {
         checked = new ArrayList<>();
         reached = false;
         steps = 0;
+        currentNode = startNode;
         //setup
         ArrayList<PathingNode> returnPath = new ArrayList<>();
         setStartNode(startX, startY);
         setTargetNode(endX, endY);
-        if (currentNode == targetNode){reached = true;}
+        if (startNode == targetNode){reached = true;}
         for (int i=0; i < 1280; i++){
             for (int j=0; j < 704; j++){
                 int xDistance =Math.abs(targetNode.col - nodes[i][j].col);
@@ -99,35 +98,35 @@ public class Pathing {
         //search
         while (!reached && steps < 901120) {
             //set costs
-            if (currentNode.col-1 >= 0 && currentNode.row-1 >= 0){
+            if (currentNode.col-1 >= 0 && currentNode.row-1 >= 0){ //up-left
                 nodes[currentNode.col-1][currentNode.row-1].gCost+=14;
                 nodes[currentNode.col-1][currentNode.row-1].fCost = nodes[currentNode.col-1][currentNode.row-1].gCost + nodes[currentNode.col-1][currentNode.row-1].hCost;
             }
-            if (currentNode.col-1 >= 0 && currentNode.row >= 0){
+            if (currentNode.col-1 >= 0 && currentNode.row >= 0){ //left
                 nodes[currentNode.col-1][currentNode.row].gCost+=10;
                 nodes[currentNode.col-1][currentNode.row].fCost = nodes[currentNode.col-1][currentNode.row].gCost + nodes[currentNode.col-1][currentNode.row].hCost;
             }
-            if (currentNode.col-1 >= 0 && currentNode.row+1 <= 9){
+            if (currentNode.col-1 >= 0 && currentNode.row+1 < 704){ //down-left
                 nodes[currentNode.col-1][currentNode.row+1].gCost+=14;
                 nodes[currentNode.col-1][currentNode.row+1].fCost = nodes[currentNode.col-1][currentNode.row+1].gCost + nodes[currentNode.col-1][currentNode.row+1].hCost;
             }
-            if (currentNode.col >= 0 && currentNode.row-1 >= 0){
+            if (currentNode.col >= 0 && currentNode.row-1 >= 0){ //up
                 nodes[currentNode.col][currentNode.row-1].gCost+=10;
                 nodes[currentNode.col][currentNode.row-1].fCost = nodes[currentNode.col][currentNode.row-1].gCost + nodes[currentNode.col][currentNode.row-1].hCost;
             }
-            if (currentNode.col >= 0 && currentNode.row+1 <= 9){
+            if (currentNode.col >= 0 && currentNode.row+1 < 704){ //down
                 nodes[currentNode.col][currentNode.row+1].gCost+=10;
                 nodes[currentNode.col][currentNode.row+1].fCost = nodes[currentNode.col][currentNode.row+1].gCost + nodes[currentNode.col][currentNode.row+1].hCost;
             }
-            if (currentNode.col+1 <= 9 && currentNode.row-1 >= 0){
+            if (currentNode.col+1 < 1250 && currentNode.row-1 >= 0){ //up-right
                 nodes[currentNode.col+1][currentNode.row-1].gCost+=14;
                 nodes[currentNode.col+1][currentNode.row-1].fCost = nodes[currentNode.col+1][currentNode.row-1].gCost + nodes[currentNode.col+1][currentNode.row-1].hCost;
             }
-            if (currentNode.col+1 <= 9 && currentNode.row >= 0){
+            if (currentNode.col+1 < 1250 && currentNode.row >= 0){ //right
                 nodes[currentNode.col+1][currentNode.row].gCost+=10;
                 nodes[currentNode.col+1][currentNode.row].fCost = nodes[currentNode.col+1][currentNode.row].gCost + nodes[currentNode.col+1][currentNode.row].hCost;
             }
-            if (currentNode.col+1 <= 9 && currentNode.row+1 <= 9){
+            if (currentNode.col+1 < 1250 && currentNode.row+1 < 704){ //down-right
                 nodes[currentNode.col+1][currentNode.row+1].gCost+=14;
                 nodes[currentNode.col+1][currentNode.row+1].fCost = nodes[currentNode.col+1][currentNode.row+1].gCost + nodes[currentNode.col+1][currentNode.row+1].hCost;
             }

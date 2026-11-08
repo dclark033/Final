@@ -58,7 +58,7 @@ public class Entity {
         }
         int moved = 0;
         int pathIndex = 0;
-        while (moved < (speed * delta / 100) && (pathIndex < path.size()-1)){
+        while (moved < (speed * delta) && (pathIndex < path.size()-1)){
                 if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){facing = 5; moved +=14;}      //down-right
                 else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row == path.get(pathIndex).row){facing = 6; moved +=10;}//right
                 else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){facing = 7; moved +=14;} //up-right
@@ -71,17 +71,15 @@ public class Entity {
             }
         int[] startPoint = {gridX,gridY};
         int[] endPoint = {path.get(pathIndex).col,path.get(pathIndex).row};
-        gamePanel.moveUnit(startPoint, endPoint);
-        gridX = endPoint[0];
-        gridY = endPoint[1];
         for (int i=0; i<pathIndex; i++){
             path.remove(0);
         }
+        gamePanel.moveUnit(startPoint, endPoint);
         }
     public void draw(Graphics2D graphics, GamePanel gamePanel){
         graphics.drawImage(images[facing], gridX - (images[facing].getWidth() / 2), gridY- (images[facing].getHeight() / 2), null);
         if (path != null) {
-            for (int i=0; i<path.size()-1; i++){
+            for (int i=0; i< (path.size()-2); i++){
                 graphics.drawLine(path.get(i).col, path.get(i).row, path.get(i+1).col, path.get(i+1).row);
             }
         }

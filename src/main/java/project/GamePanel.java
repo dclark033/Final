@@ -6,7 +6,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.event.MouseEvent;
-import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 
 import javax.swing.JPanel;
 import javax.swing.event.MouseInputListener;
@@ -15,8 +15,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
     //setup
     int gridWidth = 1280;
     int gridHeight = 704;
-    Thread updateThread;
-    Thread drawThread;
+    Thread gameThread;
     int mapWidth = 20;
     int mapHeight = 22;
     int tileWidth = 64;
@@ -28,11 +27,11 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
     //KeyHandler keyHandler= new KeyHandler();
     MapLoader mapLoader = new MapLoader(this);
     Pathing pathing;
-    WeakReference<Entity> selected;
+    int[] selected = new int[2];
 
     //constructor
     public GamePanel () {
-        this.setPreferredSize(new Dimension(1280,704));
+        this.setPreferredSize(new Dimension(gridWidth,gridHeight));
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.setFocusable(true);
@@ -47,14 +46,17 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
         }
         Entity testE1 = new Entity(nextEntityID, true, 100, 100);
         this.nextEntityID++;
-        Entity testE2 = new Entity(nextEntityID, true, 100, 300);
+        Entity testE2 = new Entity(nextEntityID, true, 100, 600);
+        testE2.targetLocationX = 1180;
+        testE2.targetLocationY = 600;
         this.nextEntityID++;
-        selected = new WeakReference<>(testE2);
-        Base testB = new Base(nextEntityID, true, 100,600);
+        selected[0] = 100;
+        selected[1] = 600;
+        Base testB = new Base(nextEntityID, true, 100,300);
         this.nextEntityID++;
-        gridNodes[100][600].contained = testB;
+        gridNodes[100][300].contained = testB;
         gridNodes[100][100].contained = testE1;
-        gridNodes[100][300].contained = testE2;
+        gridNodes[100][600].contained = testE2;
         pathing = new Pathing();
     }
     //implement Runnable
@@ -64,31 +66,34 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
         double delta = 0;
         long lastTime = System.nanoTime();
         long currentTime;
-        while (updateThread != null) {
+        while (gameThread != null) {
             currentTime = System.nanoTime();
             delta += (currentTime - lastTime) / drawInterval;
             lastTime = currentTime;
-            if (delta >= 1 && Thread.currentThread().getName().equals("update")){
+            if (delta >= 1) {
                 update(delta);
-                delta--;
-            }
-            else if (Thread.currentThread().getName().equals("draw")) {
                 repaint();
+                delta--;
             }
         }
     }
     public void startThread() {
-        updateThread = new Thread(this,"update");
-        updateThread.start();
-        drawThread = new Thread(this, "draw");
-        drawThread.start();
+        gameThread = new Thread(this);
+        gameThread.start();
     }
     //update logic
     public void update(double delta){
+        ArrayList<int[]> needUpdate = new ArrayList();
         for (int i=0; i < gridWidth - 1; i++){
             for (int j=0; j < gridHeight; j++){
-                if(gridNodes[i][j] != null){gridNodes[i][j].update(pathing, delta, this);}
+                if(gridNodes[i][j].contained != null){
+                    int[] location = {i,j};
+                    needUpdate.add(location);
+                }
             }
+        }
+        for (int[] location : needUpdate) {
+            gridNodes[location[0]][location[1]].update(pathing,delta,this);
         }
     }
     //draw
@@ -119,9 +124,15 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
     }
     //move unit
     public void moveUnit (int[] startPoint, int[] endPoint) {
-        if (startPoint[0] != endPoint[0] && startPoint[1] != endPoint[1] && gridNodes[startPoint[0]][startPoint[1]].contained != null) {
+        if (startPoint[0] != endPoint[0] || startPoint[1] != endPoint[1] && gridNodes[startPoint[0]][startPoint[1]].contained != null && gridNodes[endPoint[0]][endPoint[1]].contained == null) {
             gridNodes[endPoint[0]][endPoint[1]].contained = gridNodes[startPoint[0]][startPoint[1]].contained;
-            gridNodes[startPoint[0]][startPoint[1]].contained = null;   
+            gridNodes[endPoint[0]][endPoint[1]].contained.gridX = endPoint[0];
+            gridNodes[endPoint[0]][endPoint[1]].contained.gridY = endPoint[1];
+            gridNodes[startPoint[0]][startPoint[1]].contained = null;
+            if (startPoint[0] == selected[0] && startPoint[1] == selected[1]) {
+                selected[0] = endPoint[0];
+                selected[1] = endPoint[1];
+            }   
         }
     }
     // //vision system
@@ -157,9 +168,9 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
             int minY;
             int maxX;
             int maxY;
-            if (location.x - maxRadius <0){minX = 0;}
+            if (location.x - maxRadius < 0){minX = 0;}
             else {minX = location.x - maxRadius;}
-            if (location.y - maxRadius <0){minY = 0;}
+            if (location.y - maxRadius < 0){minY = 0;}
             else {minY = location.y - maxRadius;}
             if (location.x + maxRadius > gridWidth){maxX = gridWidth;}
             else {maxX = location.x + maxRadius;}
@@ -167,16 +178,18 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
             else {maxY = location.y + maxRadius;}
             for (int i = minX; i < maxX; i++) {
                 for (int j = minY; j < maxY; j++) {
-                    if (gridNodes[i][j].contained != null) {selected = new WeakReference<>(gridNodes[i][j].contained);}
+                    if (gridNodes[i][j].contained != null) {
+                        selected[0] = i;
+                        selected[1] = j;
+                    }
                 }
             }
-            System.out.println("");
         }
         else if (e.getButton() == MouseEvent.BUTTON3) {
-            if (selected != null) {
-                selected.get().targetLocationX = e.getPoint().x;
-                selected.get().targetLocationY = e.getPoint().y;
-                selected.get().path = pathing.findPath(selected.get().gridX, selected.get().gridY, selected.get().targetLocationX, selected.get().targetLocationY);
+            if (gridNodes[selected[0]][selected[1]].contained != null) {
+                gridNodes[selected[0]][selected[1]].contained.targetLocationX = e.getPoint().x;
+                gridNodes[selected[0]][selected[1]].contained.targetLocationY = e.getPoint().y;
+                gridNodes[selected[0]][selected[1]].contained.path = pathing.findPath(gridNodes[selected[0]][selected[1]].contained.gridX, gridNodes[selected[0]][selected[1]].contained.gridY, gridNodes[selected[0]][selected[1]].contained.targetLocationX, gridNodes[selected[0]][selected[1]].contained.targetLocationY);
             }
         }
     }
