@@ -22,8 +22,13 @@ public class Final {
 
         //create game panel
         GamePanel gamePanel = new GamePanel();
+
+        //add mouse listener
         gamePanel.addMouseListener(gamePanel);
         addMouseListener(gamePanel);
+        gamePanel.addKeyListener(gamePanel);
+
+        //frame setup
         window.add(gamePanel);
         window.pack();
         window.setLocationRelativeTo(null);

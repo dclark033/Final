@@ -24,13 +24,13 @@ public class Entity {
     int speed = 60;
 
     @SuppressWarnings("CallToPrintStackTrace")
-    public Entity (int i, boolean player, int x, int y) {
-        id = i;
+    public Entity (int entityID, boolean player, int entityX, int entityY) {
+        id = entityID;
         playerUnit = player;
-        gridX = x;
-        gridY = y;
-        targetLocationX = x;
-        targetLocationY = y;
+        gridX = entityX;
+        gridY = entityY;
+        targetLocationX = entityX;
+        targetLocationY = entityY;
         facing = 0;
 
         try {
@@ -42,6 +42,7 @@ public class Entity {
             e.printStackTrace();
         }
     }
+    public void keyPressed (int key) {}
     public void update(Pathing pathing,double delta, GamePanel gamePanel){
         //facing = (facing + 1) % 8;
         if (path == null) {

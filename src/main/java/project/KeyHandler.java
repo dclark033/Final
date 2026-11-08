@@ -5,8 +5,6 @@ import java.awt.event.KeyListener;
 
 public class KeyHandler implements KeyListener {
 
-    public boolean pressed;
-
     @Override
     public void keyTyped(KeyEvent e) {
         //not used
@@ -14,14 +12,13 @@ public class KeyHandler implements KeyListener {
 
     @Override
     public void keyPressed(KeyEvent e) {
-        int code = e.getKeyCode();
-        if (code == KeyEvent.VK_ENTER){pressed = true;}
+        //not used
     }
 
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
-        if (code == KeyEvent.VK_ENTER){pressed = false;}
+        if (code == KeyEvent.VK_Q){}
     }
     //
 }

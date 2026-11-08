@@ -5,13 +5,15 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 
 import javax.swing.JPanel;
 import javax.swing.event.MouseInputListener;
 
-public class GamePanel extends JPanel implements Runnable, MouseInputListener{
+public class GamePanel extends JPanel implements Runnable, MouseInputListener, KeyListener{
     //setup
     int gridWidth = 1280;
     int gridHeight = 704;
@@ -24,7 +26,6 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
     GridNode gridNodes[][] = new GridNode[gridWidth][gridHeight];
     int resourcesCollected = 0;
     int nextEntityID = 0;
-    //KeyHandler keyHandler= new KeyHandler();
     MapLoader mapLoader = new MapLoader(this);
     Pathing pathing;
     int[] selected = new int[2];
@@ -37,6 +38,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
         this.setFocusable(true);
         this.resourcesCollected++;
         this.nextEntityID++;
+        
 
         //test entity
         for (int i=0; i < gridWidth; i++){
@@ -212,5 +214,21 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener{
     @Override
     public void mouseMoved(MouseEvent e) {
         //throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {
+        //throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        //throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        int code = e.getKeyCode();
+        gridNodes[100][300].contained.keyPressed(code);
     }
 }
