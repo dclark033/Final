@@ -3,7 +3,7 @@ package project;
 import java.util.ArrayList;
 
 public class Pathing {
-    PathingNode[][] nodes;
+    public PathingNode[][] nodes;
     PathingNode startNode, targetNode, currentNode;
     ArrayList<PathingNode> open = new ArrayList<>();
     ArrayList<PathingNode> checked = new ArrayList<>();
@@ -26,7 +26,7 @@ public class Pathing {
     private void setTargetNode(int x, int y) {
         targetNode = nodes[x][y];
     }
-    private void search () {
+    private void search (boolean avoidAsteroids) {
         int x = currentNode.col;
         int y = currentNode.row;
         //update current node
@@ -34,14 +34,14 @@ public class Pathing {
         checked.add(currentNode);
         open.remove(currentNode);
         //open the surrounding nodes
-        if (y+1 < 704){openNode(nodes[x][y+1]);}
-        if (y-1 >= 0){openNode(nodes[x][y-1]);}
-        if (x+1 < 1280){openNode(nodes[x+1][y]);}
-        if (x+1 < 1280 && y+1 < 704){openNode(nodes[x+1][y+1]);}
-        if (x+1 < 1280 && y-1 >= 0){openNode(nodes[x+1][y-1]);}
-        if (x-1 >= 0){openNode(nodes[x-1][y]);}
-        if (x-1 >= 0 && y+1 < 704){openNode(nodes[x-1][y+1]);}
-        if (x-1 >= 0 && y-1 >= 0){openNode(nodes[x-1][y-1]);}
+        if (y+1 < 704){openNode(nodes[x][y+1], avoidAsteroids);}
+        if (y-1 >= 0){openNode(nodes[x][y-1], avoidAsteroids);}
+        if (x+1 < 1280){openNode(nodes[x+1][y], avoidAsteroids);}
+        if (x+1 < 1280 && y+1 < 704){openNode(nodes[x+1][y+1], avoidAsteroids);}
+        if (x+1 < 1280 && y-1 >= 0){openNode(nodes[x+1][y-1], avoidAsteroids);}
+        if (x-1 >= 0){openNode(nodes[x-1][y], avoidAsteroids);}
+        if (x-1 >= 0 && y+1 < 704){openNode(nodes[x-1][y+1], avoidAsteroids);}
+        if (x-1 >= 0 && y-1 >= 0){openNode(nodes[x-1][y-1], avoidAsteroids);}
         //find the next node
         int bestNodeIndex = 0;
         int bestNodeFCost = 99999;
@@ -64,11 +64,21 @@ public class Pathing {
         }
         steps++;
     }
-    private void openNode (PathingNode node) {
+    private void openNode (PathingNode node, boolean avoidAsteroids) {
         if (!node.open && !node.checked && !node.solid) {
-            node.setOpen();
-            node.parent = currentNode;
-            open.add(node);
+            if (!avoidAsteroids){
+                node.setOpen();
+                node.parent = currentNode;
+                open.add(node);
+            }
+            else {
+                if (!node.asteroid) {
+                    node.setOpen();
+                    node.parent = currentNode;
+                    open.add(node);
+                }
+            }
+            
         }
     }
     public ArrayList<PathingNode> findPath (int startX, int startY, int endX, int endY) {
@@ -130,7 +140,7 @@ public class Pathing {
                 nodes[currentNode.col+1][currentNode.row+1].gCost+=14;
                 nodes[currentNode.col+1][currentNode.row+1].fCost = nodes[currentNode.col+1][currentNode.row+1].gCost + nodes[currentNode.col+1][currentNode.row+1].hCost;
             }
-            search();
+            search(true);
         }
         //path found
         PathingNode currentNode = targetNode;

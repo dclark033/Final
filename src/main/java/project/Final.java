@@ -3,6 +3,8 @@
  */
 
 package project;
+import java.awt.BorderLayout;
+
 import javax.swing.JFrame;
 
 import static com.sun.java.accessibility.util.AWTEventMonitor.addMouseListener;
@@ -20,8 +22,9 @@ public class Final {
         window.setTitle("RTS Project");
         window.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
-        //create game panel
+        //create game panel and UI panel
         GamePanel gamePanel = new GamePanel();
+        UI UI = new UI(gamePanel);
 
         //add mouse listener
         gamePanel.addMouseListener(gamePanel);
@@ -30,6 +33,7 @@ public class Final {
 
         //frame setup
         window.add(gamePanel);
+        window.add(BorderLayout.SOUTH, UI);
         window.pack();
         window.setLocationRelativeTo(null);
         window.setVisible(true);

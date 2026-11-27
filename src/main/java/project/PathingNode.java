@@ -1,5 +1,7 @@
 package project;
 
+import java.awt.Rectangle;
+
 @SuppressWarnings("unused")
 public class PathingNode {
     
@@ -12,6 +14,8 @@ public class PathingNode {
     boolean solid;
     boolean open;
     boolean checked;
+    boolean asteroid;
+    public Rectangle collider;
 
     public PathingNode(int col, int row){
         this.col = col;
@@ -19,6 +23,7 @@ public class PathingNode {
         this.fCost = 0;
         this.gCost = 0;
         this.hCost = 0;
+        collider = new Rectangle(col,row,1,1);
     }
 
     public void setSolid() {
@@ -30,6 +35,9 @@ public class PathingNode {
     public void setChecked() {
         checked = true;
     }
+    public void setAsteroid() {
+        asteroid = true;
+    }
     public void reset() {
         fCost = 0;
         gCost = 0;
@@ -37,5 +45,6 @@ public class PathingNode {
         open = false;
         checked = false;
         parent = null;
+        solid = false;
     }
 }

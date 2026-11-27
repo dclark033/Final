@@ -1,5 +1,6 @@
 package project;
 
+import java.awt.Polygon;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -13,7 +14,7 @@ public class MapLoader {
     int starsTileNum[][] = new int[20][22];
 
     @SuppressWarnings({"UseSpecificCatch", "CallToPrintStackTrace"})
-    public MapLoader (GamePanel gp) {
+    public MapLoader (GamePanel gp, Pathing pathing) {
         gamePanel = gp;
         mapTileNum = new int[gamePanel.mapWidth][gamePanel.mapHeight];
         tile = new Tile[11];
@@ -21,19 +22,39 @@ public class MapLoader {
         starsPath = "/stars.txt";
 
         //load empty space
-        tile[0] = new Tile("/Transparent.png");
-        //load asteroids images
-        tile[1] = new Tile("/Asteroids/Center1.png");
-        tile[2] = new Tile("/Asteroids/Bottom left.png");
-        tile[3] = new Tile("/Asteroids/Bottom right.png");
-        tile[4] = new Tile("/Asteroids/Top left.png");
-        tile[5] = new Tile("/Asteroids/Top right.png");
+        tile[0] = new Tile("/Transparent.png", new Polygon());
+        //load asteroid tiles
+        int[] xpoints = {0,64,64,0};
+        int[] ypoints = {0,0,32,32};
+        tile[1] = new Tile("/Asteroids/Center1.png",new Polygon(xpoints,ypoints,4));
+        tile[2] = new Tile("/Asteroids/Bottom left.png", new Polygon(xpoints,ypoints,3));
+        xpoints[0] = 0;
+        xpoints[1] = 64;
+        xpoints[2] = 0;
+        ypoints[0] = 0;
+        ypoints[1] = 0;
+        ypoints[2] = 32;
+        tile[3] = new Tile("/Asteroids/Bottom right.png", new Polygon(xpoints,ypoints,3));
+        xpoints[0] = 64;
+        xpoints[1] = 0;
+        xpoints[2] = 64;
+        ypoints[0] = 0;
+        ypoints[1] = 32;
+        ypoints[2] = 32;
+        tile[4] = new Tile("/Asteroids/Top left.png", new Polygon(xpoints,ypoints,3));
+        xpoints[0] = 0;
+        xpoints[1] = 0;
+        xpoints[2] = 64;
+        ypoints[0] = 0;
+        ypoints[1] = 32;
+        ypoints[2] = 32;
+        tile[5] = new Tile("/Asteroids/Top right.png", new Polygon(xpoints,ypoints,3));
 
         //nebula
-        tile[6] = new Tile("/Stars/1.png");
-        tile[7] = new Tile("/Stars/2.png");
-        tile[8] = new Tile("/Stars/3.png");
-        tile[9] = new Tile("/Stars/4.png");
+        tile[6] = new Tile("/Stars/1.png",new Polygon());
+        tile[7] = new Tile("/Stars/2.png",new Polygon());
+        tile[8] = new Tile("/Stars/3.png",new Polygon());
+        tile[9] = new Tile("/Stars/4.png",new Polygon());
 
         //read map file
         try {
@@ -81,6 +102,24 @@ public class MapLoader {
             }
         } catch (Exception e) {
             e.printStackTrace();
+        }
+
+        //set pathing asteroid flags true
+        for (int i=0; i< gamePanel.mapWidth; i++) {
+            for (int j=0; j< gamePanel.mapHeight; j++) {
+                if (mapTileNum[i][j] != 0) {
+                    //move polygon
+                    tile[mapTileNum[i][j]].solidArea.translate(i*gamePanel.tileWidth, j*gamePanel.tileHeight);
+                    //test intersect
+                    for (int x=0; x< gamePanel.tileWidth; x++){
+                        for (int y=0; y<gamePanel.tileHeight; y++){
+                            int pointX = i*gamePanel.tileWidth + x;
+                            int pointY = j*gamePanel.tileHeight + y;
+                            if (tile[mapTileNum[i][j]].solidArea.intersects(pathing.nodes[pointX][pointY].collider)) {pathing.nodes[pointX][pointY].setAsteroid();}
+                        }
+                    }
+                }
+            }
         }
     }
 }

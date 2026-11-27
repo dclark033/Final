@@ -22,13 +22,14 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     int mapHeight = 22;
     int tileWidth = 64;
     int tileHeight = 32;
-    int maxRadius = 212;
+    int maxRadius = 106;
     GridNode gridNodes[][] = new GridNode[gridWidth][gridHeight];
     int resourcesCollected = 0;
     int nextEntityID = 0;
-    MapLoader mapLoader = new MapLoader(this);
-    Pathing pathing;
+    Pathing pathing = new Pathing();
+    MapLoader mapLoader = new MapLoader(this,pathing);
     int[] selected = new int[2];
+    SoundPlayer sound = new SoundPlayer();
 
     //constructor
     public GamePanel () {
@@ -46,25 +47,24 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
                 gridNodes[i][j] = new GridNode();
             }
         }
-        Entity testE1 = new Entity(nextEntityID, true, 100, 100);
+        Entity testE1 = new Entity(nextEntityID, false, 100, 100);
         this.nextEntityID++;
         Entity testE2 = new Entity(nextEntityID, true, 100, 600);
         testE2.targetLocationX = 1180;
         testE2.targetLocationY = 600;
         this.nextEntityID++;
         selected[0] = 100;
-        selected[1] = 600;
+        selected[1] = 100;
         Base testB = new Base(nextEntityID, true, 100,300);
         this.nextEntityID++;
         gridNodes[100][300].contained = testB;
         gridNodes[100][100].contained = testE1;
         gridNodes[100][600].contained = testE2;
-        pathing = new Pathing();
     }
     //implement Runnable
     @Override
     public void run() {
-        double drawInterval = 1000000000 / 20;
+        double drawInterval = 1000000000 / 60;
         double delta = 0;
         long lastTime = System.nanoTime();
         long currentTime;
@@ -79,10 +79,12 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             }
         }
     }
+    
     public void startThread() {
         gameThread = new Thread(this);
         gameThread.start();
     }
+    
     //update logic
     public void update(double delta){
         ArrayList<int[]> needUpdate = new ArrayList();
@@ -95,15 +97,18 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             }
         }
         for (int[] location : needUpdate) {
+            if (location[0] != gridNodes[location[0]][location[1]].contained.gridX && location[1] != gridNodes[location[0]][location[1]].contained.gridY) {System.err.println("mismatch");}
             gridNodes[location[0]][location[1]].update(pathing,delta,this);
         }
     }
+    
     //draw
-    @Override
+    @Override  
     public void paintComponent(Graphics g) {
         //paint component
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D)g;
+        g2.setColor(Color.GRAY);
         //draw background
         for (int i=0; i < mapWidth; i++){
             for (int j=0; j < mapHeight; j++){
@@ -124,6 +129,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         //end
         g2.dispose();
     }
+    
     //move unit
     public void moveUnit (int[] startPoint, int[] endPoint) {
         if (startPoint[0] != endPoint[0] || startPoint[1] != endPoint[1] && gridNodes[startPoint[0]][startPoint[1]].contained != null && gridNodes[endPoint[0]][endPoint[1]].contained == null) {
@@ -137,7 +143,8 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             }   
         }
     }
-    // //vision system
+    
+    //vision system
     public void checkVision(int radius, int x, int y) {
         for (int i= x- radius; i < x + radius -1; i++){
             for (int j= y - radius; j < y + radius -1; j++){
@@ -230,5 +237,11 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
         gridNodes[100][300].contained.keyPressed(code);
+        gridNodes[selected[0]][selected[1]].contained.handleKeyPress(code);
+    }
+
+    public void playSound () {
+        sound.setFile();
+        sound.play();
     }
 }

@@ -1,7 +1,9 @@
 package project;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
+import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.LinkedList;
@@ -14,9 +16,13 @@ public class Base extends Entity {
     int timer;
     BufferedImage image;
 
-    @SuppressWarnings("CallToPrintStackTrace")
     public Base(int i, boolean player, int x, int y) {
         super(i, player, x, y);
+        setup();
+    }
+
+    @SuppressWarnings("CallToPrintStackTrace")
+    final void setup () {
         imagePath = "/Base.png";
 
         try {
@@ -24,6 +30,11 @@ public class Base extends Entity {
         } catch (IOException e) {
             e.printStackTrace();
         }
+        this.width = 256;
+        this.height = 128;
+        this.name = "base";
+        Ellipse2D.Float ellipse = new Ellipse2D.Float(gridX - (float) (width*0.75/2), gridY - (float) (height*0.75/2), (float) (width*0.75), (float) (height*0.75));
+        this.setSolidAread(ellipse);
     }
 
     private void handleTimer(GamePanel gamePanel, double delta){
@@ -63,6 +74,9 @@ public class Base extends Entity {
 
     @Override
     public void draw(Graphics2D graphics, GamePanel gamePanel) {
+        if (this.playerUnit) {graphics.setColor(Color.GREEN);}
+        if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {graphics.draw(solidAread);}
+        graphics.setColor(Color.GRAY);
         graphics.drawImage(image, gridX - (image.getWidth() / 2), gridY- (image.getHeight() / 2), null);
     }
 
