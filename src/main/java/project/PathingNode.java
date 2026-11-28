@@ -12,9 +12,11 @@ public class PathingNode {
     int hCost;
     public int fCost;
     boolean solid;
+    boolean solidFlag;
     boolean open;
     boolean checked;
     boolean asteroid;
+    boolean asteroidFlag;
     public Rectangle collider;
 
     public PathingNode(int col, int row){
@@ -38,6 +40,12 @@ public class PathingNode {
     public void setAsteroid() {
         asteroid = true;
     }
+    public void setSolidFlag() {
+        solidFlag = true;
+    }
+    public void setAsteroidFlag() {
+        asteroidFlag = true;
+    }
     public void reset() {
         fCost = 0;
         gCost = 0;
@@ -45,6 +53,7 @@ public class PathingNode {
         open = false;
         checked = false;
         parent = null;
-        solid = false;
+        if (!solid) {solidFlag = false;}
+        if (!asteroid) {asteroidFlag = false;}
     }
 }

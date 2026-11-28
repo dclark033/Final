@@ -4,6 +4,7 @@ project\MapLoader.class
 project\KeyHandler.class
 project\GridNode.class
 project\SoundPlayer.class
+project\ResourceNode.class
 project\Base.class
 project\Projectile.class
 project\PathingNode.class

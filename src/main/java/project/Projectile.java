@@ -45,7 +45,7 @@ public class Projectile extends Entity{
             for (int i = 0; i < gamePanel.gridWidth; i++) {
                 for (int j = 0; j < gamePanel.gridHeight; j++) {
                     if (gamePanel.gridNodes[i][j].contained != null && gamePanel.gridNodes[i][j].contained.id == targetId) {
-                        path = pathing.findPath(gridX, gridY, gamePanel.gridNodes[i][j].contained.gridX, gamePanel.gridNodes[i][j].contained.gridY);
+                        path = pathing.findPath(gridX, gridY, gamePanel.gridNodes[i][j].contained.gridX, gamePanel.gridNodes[i][j].contained.gridY, solidAread);
                         targetLocationX = gamePanel.gridNodes[i][j].contained.gridX-1;
                         targetLocationY = gamePanel.gridNodes[i][j].contained.gridY-1;
                     }         

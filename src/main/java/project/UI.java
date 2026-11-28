@@ -40,7 +40,7 @@ class UI extends JPanel implements ActionListener {
         //setup sub-containers
         this.resources = new JPanel();
         resources.setPreferredSize(new Dimension(width, 20));
-        resources.setBackground(Color.blue);
+        resources.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
 
         this.miniMap = new JPanel();
         miniMap.setPreferredSize(new Dimension(300,300));
@@ -113,9 +113,23 @@ class UI extends JPanel implements ActionListener {
         }
     }
 
+    void addResources () {
+        JLabel resourcesIcon = new JLabel(new ImageIcon(loadImage("/icons/ingot.png")));
+        JLabel resourcesAmount = new JLabel("" + gamePanel.resourcesCollected);
+        resources.add(resourcesIcon);
+        resources.add(resourcesAmount);
+    }
+
    public void update () {
+        //update resources
+        resources.removeAll();
+        addResources();
+
+        //update mainPanel
         mainPanel.removeAll();
         addSelected();
+
+        //trigger repaint
         revalidate();
         repaint();
    }

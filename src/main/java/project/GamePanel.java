@@ -57,6 +57,9 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         selected[1] = 100;
         Base testB = new Base(nextEntityID, true, 100,300);
         this.nextEntityID++;
+        ResourceNode testR = new ResourceNode(nextEntityID, false, 1180, 100);
+        this.nextEntityID++;
+        gridNodes[1180][100].contained = testR;
         gridNodes[100][300].contained = testB;
         gridNodes[100][100].contained = testE1;
         gridNodes[100][600].contained = testE2;
@@ -159,6 +162,10 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         }
     }
 
+    public void addResources () {
+        resourcesCollected++;
+    }
+    
     @Override
     public void mouseClicked(MouseEvent e) {
         //
@@ -198,7 +205,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             if (gridNodes[selected[0]][selected[1]].contained != null) {
                 gridNodes[selected[0]][selected[1]].contained.targetLocationX = e.getPoint().x;
                 gridNodes[selected[0]][selected[1]].contained.targetLocationY = e.getPoint().y;
-                gridNodes[selected[0]][selected[1]].contained.path = pathing.findPath(gridNodes[selected[0]][selected[1]].contained.gridX, gridNodes[selected[0]][selected[1]].contained.gridY, gridNodes[selected[0]][selected[1]].contained.targetLocationX, gridNodes[selected[0]][selected[1]].contained.targetLocationY);
+                gridNodes[selected[0]][selected[1]].contained.path = pathing.findPath(gridNodes[selected[0]][selected[1]].contained.gridX, gridNodes[selected[0]][selected[1]].contained.gridY, gridNodes[selected[0]][selected[1]].contained.targetLocationX, gridNodes[selected[0]][selected[1]].contained.targetLocationY, gridNodes[selected[0]][selected[1]].contained.getSolidArea());
             }
         }
     }

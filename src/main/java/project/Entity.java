@@ -65,7 +65,7 @@ public class Entity {
 
     public void update(Pathing pathing,double delta, GamePanel gamePanel){
         if (path == null) {
-            path = pathing.findPath(gridX, gridY, targetLocationX, targetLocationY);
+            path = pathing.findPath(gridX, gridY, targetLocationX, targetLocationY, solidAread);
         }
         
         if (gridX == targetLocationX && gridY == targetLocationY){
@@ -75,7 +75,7 @@ public class Entity {
             else if (targetLocationX == 1180){targetLocationX = 100;}
             if (targetLocationY == 100){targetLocationY = 604;}
             else if (targetLocationY == 604){targetLocationY = 100;}
-            path = pathing.findPath(gridX,gridY,targetLocationX,targetLocationY);
+            path = pathing.findPath(gridX,gridY,targetLocationX,targetLocationY, solidAread);
         }
         
         move(gamePanel, delta);
@@ -164,7 +164,7 @@ public class Entity {
         if (maxY > gamePanel.gridHeight){maxY = gamePanel.gridHeight;}
         for (int i = minX; i < maxX; i++){
             for (int j = minY; j < maxY; j++){
-                if (gamePanel.gridNodes[i][j].contained != null && !gamePanel.gridNodes[i][j].contained.playerUnit){
+                if (gamePanel.gridNodes[i][j].contained != null && !gamePanel.gridNodes[i][j].contained.playerUnit && !gamePanel.gridNodes[i][j].contained.getName().equals("resourceNode")){
                     target.x = gamePanel.gridNodes[i][j].contained.gridX;
                     target.y = gamePanel.gridNodes[i][j].contained.gridY;
                     break;

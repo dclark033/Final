@@ -1,5 +1,7 @@
 package project;
 
+import java.awt.Shape;
+import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
 
 public class Pathing {
@@ -9,9 +11,13 @@ public class Pathing {
     ArrayList<PathingNode> checked = new ArrayList<>();
     boolean reached = false;
     int steps = 0;
+    int width;
+    int height;
 
     public Pathing () {
-        nodes = new PathingNode[1280][704];
+        width = 1280;
+        height = 704;
+        nodes = new PathingNode[width][height];
         for (int i=0; i < 1280; i++){
             for (int j=0; j < 704; j++){
                 nodes[i][j] = new PathingNode(i,j);
@@ -23,9 +29,42 @@ public class Pathing {
         startNode = nodes[x][y];
         currentNode = startNode;
     }
+    
     private void setTargetNode(int x, int y) {
         targetNode = nodes[x][y];
     }
+    
+    public void setSolids() {}
+    
+    void setFlags (Shape collider) {
+        for (int i=0; i < width; i++) {
+            for (int j=0; j < height; j++) {
+                if (nodes[i][j].solid) {
+                    if (collider instanceof Ellipse2D) {
+                        Ellipse2D.Double pathingEllipse = new Ellipse2D.Double(i - (collider.getBounds().getWidth() / 2), j - (collider.getBounds().getHeight() / 2), collider.getBounds().getWidth(), collider.getBounds().getHeight());
+                        if (pathingEllipse.intersects(nodes[i][j].collider)) {
+                            nodes[i][j].setSolidFlag();
+                        }
+                    }
+                }
+                if (nodes[i][j].asteroid) {
+                    if (collider != null) {
+                        int left = (int) (i - (collider.getBounds().getWidth() / 2));
+                        int top = (int) (j - (collider.getBounds().getHeight() / 2));
+                        Ellipse2D.Double pathingEllipse = new Ellipse2D.Double(left, top, collider.getBounds().getWidth(), collider.getBounds().getHeight());
+                        for (int x = left; x < left + collider.getBounds().getWidth(); x++) {
+                            for (int y = top; y < top + collider.getBounds().getHeight(); y++) {
+                                if (pathingEllipse.intersects(nodes[i][j].collider)) {
+                                    nodes[x][y].setAsteroidFlag();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private void search (boolean avoidAsteroids) {
         int x = currentNode.col;
         int y = currentNode.row;
@@ -44,7 +83,7 @@ public class Pathing {
         if (x-1 >= 0 && y-1 >= 0){openNode(nodes[x-1][y-1], avoidAsteroids);}
         //find the next node
         int bestNodeIndex = 0;
-        int bestNodeFCost = 99999;
+        int bestNodeFCost = 99999999;
         for (int i=0; i<open.size(); i++) {
             //check f cost
             if (open.get(i).fCost < bestNodeFCost) {
@@ -64,6 +103,7 @@ public class Pathing {
         }
         steps++;
     }
+    
     private void openNode (PathingNode node, boolean avoidAsteroids) {
         if (!node.open && !node.checked && !node.solid) {
             if (!avoidAsteroids){
@@ -72,7 +112,7 @@ public class Pathing {
                 open.add(node);
             }
             else {
-                if (!node.asteroid) {
+                if (!node.asteroidFlag) {
                     node.setOpen();
                     node.parent = currentNode;
                     open.add(node);
@@ -81,7 +121,8 @@ public class Pathing {
             
         }
     }
-    public ArrayList<PathingNode> findPath (int startX, int startY, int endX, int endY) {
+    
+    public ArrayList<PathingNode> findPath (int startX, int startY, int endX, int endY, Shape collider) {
         //reset previous
         for (int i=0; i < 1280; i++){
             for (int j=0; j < 704; j++){
@@ -94,6 +135,7 @@ public class Pathing {
         steps = 0;
         currentNode = startNode;
         //setup
+        setFlags(collider);
         ArrayList<PathingNode> returnPath = new ArrayList<>();
         setStartNode(startX, startY);
         setTargetNode(endX, endY);
@@ -143,7 +185,7 @@ public class Pathing {
             search(true);
         }
         //path found
-        PathingNode currentNode = targetNode;
+        currentNode = targetNode;
         if (currentNode.col == startNode.col && currentNode.row == startNode.row){
             returnPath.add(currentNode);
         }
