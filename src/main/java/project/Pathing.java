@@ -225,8 +225,9 @@ public class Pathing {
         if (startNode == targetNode){reached = true;}
         //search
         reset();
-        setFlags(collider);
-        if (targetNode.asteroidFlag) {
+        //test reset
+        //setFlags(collider);
+        if (targetNode.asteroidFlag || startNode.asteroidFlag) {
             searchLoop(false);
         }
         else {

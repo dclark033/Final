@@ -40,7 +40,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     boolean cameraDown = false;
 
     //test runspeed
-    String testDelta = "";
+    public String testDelta = "";
 
     //constructor
     public GamePanel () {
@@ -147,10 +147,10 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         }
         //draw terrain
         Point topLeft = new Point(cameraPosition.x - (frameWidth/2), cameraPosition.y - (frameHeight / 2));
-        topLeft.x = (int) (topLeft.x / tileWidth);
-        topLeft.y = (int) (topLeft.y / tileWidth);
-        int maxX = (int) (topLeft.x + (frameWidth / tileWidth));
-        int maxY = (int) (topLeft.y + (frameHeight / tileHeight));
+        topLeft.x = topLeft.x / tileWidth;
+        topLeft.y = topLeft.y / tileHeight;
+        int maxX = topLeft.x + (frameWidth / tileWidth);
+        int maxY = topLeft.y + (frameHeight / tileHeight);
         for (int i = topLeft.x; i <= maxX; i ++) {
             for (int j = topLeft.y; j <= maxY; j++) {
                 mapLoader.tile[mapLoader.mapTileNum[i][j]].draw(g2, i * tileWidth - cameraPosition.x + (frameWidth / 2), j * tileHeight - cameraPosition.y + (frameHeight / 2));
@@ -241,7 +241,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             }
         }
         else if (e.getButton() == MouseEvent.BUTTON3) {
-            Point gridPoint = new Point(e.getLocationOnScreen().x - cameraPosition.x + (frameWidth / 2), e.getPoint().y - cameraPosition.y + (frameWidth / 2));
+            Point gridPoint = new Point(cameraPosition.x - (frameWidth / 2) + e.getPoint().x, cameraPosition.y - (frameHeight / 2) + e.getPoint().y);
             if (gridNodes[selected[0]][selected[1]].contained != null && clickcooldown <= 0) {
                 gridNodes[selected[0]][selected[1]].contained.targetLocationX = gridPoint.x;
                 gridNodes[selected[0]][selected[1]].contained.targetLocationY = gridPoint.y;

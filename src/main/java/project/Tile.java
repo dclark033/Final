@@ -10,7 +10,7 @@ import javax.imageio.ImageIO;
 public class Tile {
     String path;
     BufferedImage image;
-    Polygon solidArea;
+    public Polygon solidArea;
 
 
     @SuppressWarnings("CallToPrintStackTrace")

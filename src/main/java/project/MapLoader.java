@@ -131,6 +131,18 @@ public class MapLoader {
                     else if (j + 1 >= gamePanel.mapWidth) {down = true;}
                     if (left && right && down && up) {inside = true;}
                     if (inside) {}
+                    else if (!right && !up) {
+                        Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[2], tile[mapTileNum[i][j]].solidArea.ypoints[2]);
+                        pathing.corners.add(vertex);
+                    }
+                    else if (!left && !down) {
+                        Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[0], tile[mapTileNum[i][j]].solidArea.ypoints[0]);
+                        pathing.corners.add(vertex);
+                    }
+                    else if (!right && !up) {
+                        Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[2], tile[mapTileNum[i][j]].solidArea.ypoints[2]);
+                        pathing.corners.add(vertex);
+                    }
                     else {
                         for (int t=0; t < tile[mapTileNum[i][j]].solidArea.npoints; t++) {
                             Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[t], tile[mapTileNum[i][j]].solidArea.ypoints[t]);
