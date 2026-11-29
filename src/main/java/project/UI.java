@@ -19,7 +19,7 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.Timer;
 
-class UI extends JPanel implements ActionListener {
+public class UI extends JPanel implements ActionListener {
     GamePanel gamePanel;
     int width = 2560;
     int height = 320;
@@ -103,7 +103,7 @@ class UI extends JPanel implements ActionListener {
     }
 
     final void addSelected () {
-        Point location = new Point(gamePanel.selected[0],gamePanel.selected[1]);
+        Point location = new Point(gamePanel.selected[0]);
         if (gamePanel.gridNodes[location.x][location.y].contained != null) {
             String name = gamePanel.gridNodes[location.x][location.y].contained.getName();
             int maxHealth = gamePanel.gridNodes[location.x][location.y].contained.maxHealth;

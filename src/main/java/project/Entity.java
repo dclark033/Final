@@ -23,14 +23,15 @@ public class Entity {
     public int width = 423;
     public int height = 215;
     public int facing; //0:up,1:up left,2:left,3:down left,4:down,5:down right,6: right,7:up right
-    public int targetLocationX;
-    public int targetLocationY;
+    Point targetLocation;
     public BufferedImage[] images = new BufferedImage[8];
     public Ellipse2D.Float solidAread = new Ellipse2D.Float();
+    Order currentOrder;
     int speed = 20;
     int currentHealth;
     int maxHealth;
     String name;
+    Boolean orderChanged;
 
     //test sound
 
@@ -44,12 +45,13 @@ public class Entity {
         playerUnit = player;
         gridX = entityX;
         gridY = entityY;
-        targetLocationX = entityX;
-        targetLocationY = entityY;
+        targetLocation = new Point(entityX, entityY);
         facing = 0;
         currentHealth = 100;
         maxHealth = 100;
         name = "Entity";
+        currentOrder = new Stop(KeyEvent.VK_S, "Stop", targetLocation);
+        orderChanged = true;
 
         try {
             for (int j=0; j < 8; j++) {
@@ -63,30 +65,29 @@ public class Entity {
     }
 
     public void update(Pathing pathing,double delta, GamePanel gamePanel){
+        if (orderChanged) {
+            targetLocation = currentOrder.targetLocation;
+            path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);
+            orderChanged = false;
+        }
+
         if (path == null) {
-            path = pathing.findPath(gridX, gridY, targetLocationX, targetLocationY, solidAread);
+            path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);
         }
         
-        if (gridX == targetLocationX && gridY == targetLocationY){
-            //targetLocationX = ThreadLocalRandom.current().nextInt(0,1280);
-            //targetLocationY = ThreadLocalRandom.current().nextInt(0,704);
-            if (targetLocationX == 100){targetLocationX = 1180;}
-            else if (targetLocationX == 1180){targetLocationX = 100;}
-            if (targetLocationY == 100){targetLocationY = 604;}
-            else if (targetLocationY == 604){targetLocationY = 100;}
-            path = pathing.findPath(gridX,gridY,targetLocationX,targetLocationY, solidAread);
+        if (gridX == targetLocation.x && gridY == targetLocation.y){
+            if (currentOrder.getCode() == KeyEvent.VK_S) {}
         }
         else {move(gamePanel, delta);}
         
         
 
         //test projectile
-        Point targetLocation = checkForTarget(range, gamePanel);
+        Point enemyLocation = checkForTarget(range, gamePanel);
         int targetID = -1;
-        if(targetLocation.x != -999 && targetLocation.y != -999){targetID = gamePanel.gridNodes[targetLocation.x][targetLocation.y].contained.id;}
+        if(enemyLocation.x != -999 && enemyLocation.y != -999){targetID = gamePanel.gridNodes[enemyLocation.x][enemyLocation.y].contained.id;}
         if(targetID != -1 && playerUnit && cooldown <= 0){
-            gamePanel.gridNodes[gridX+1][gridY+1].contained = new Projectile(gamePanel.nextEntityID, true, gridX+1, gridY+1, 10, targetID, -999);
-            gamePanel.nextEntityID++;
+            gamePanel.gridNodes[gridX+1][gridY+1].contained = new Projectile(gamePanel.getNextEntityID(), true, gridX+1, gridY+1, 10, targetID, -999);
             gamePanel.playSound();
             cooldown = 100;
         }
@@ -114,13 +115,19 @@ public class Entity {
         }
         if (this.playerUnit) {graphics.setColor(Color.GREEN);}
         else {graphics.setColor(Color.RED);}
-        if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {graphics.draw(screenSolid);}
+        if (gamePanel.selected[0].x == gridX && gamePanel.selected[0].y == gridY) {graphics.draw(screenSolid);}
         graphics.setColor(Color.GRAY);
         graphics.drawImage(images[facing], screenX - (images[facing].getWidth() / 2), screenY - (images[facing].getHeight() / 2), null);
     }
 
     public String getName() {
         return name;
+    }
+
+    void setOrder (Order order) {
+        currentOrder = order;
+        targetLocation = order.getTargetLocation();
+        orderChanged = true;
     }
 
     void move (GamePanel gamePanel, double delta) {
@@ -183,8 +190,7 @@ public class Entity {
 
     public void handleKeyPress (int code) {
         if (code == KeyEvent.VK_S) {
-            targetLocationX = gridX;
-            targetLocationY = gridY;
+            setOrder(new Order(code, "stop", new Point (gridX, gridY)));
         }
     }
 }

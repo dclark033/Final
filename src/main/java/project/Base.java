@@ -48,11 +48,10 @@ public class Base extends Entity {
     }
 
     private void advanceQueue(GamePanel gamePanel){
-        Entity spawn = new Entity(gamePanel.nextEntityID, playerUnit, gridX+100, gridY);
-        spawn.targetLocationX = targetLocationX;
-        spawn.targetLocationY = targetLocationY;
+        Entity spawn = new Entity(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
+        spawn.targetLocation.x = targetLocation.x;
+        spawn.targetLocation.y = targetLocation.y;
         gamePanel.gridNodes[gridX+100][gridY].contained = spawn;
-        gamePanel.nextEntityID++;
         queue.remove(0);
     }
 
@@ -80,9 +79,9 @@ public class Base extends Entity {
         int screenY = gridY - gamePanel.cameraPosition.y + (gamePanel.frameHeight / 2);
         Ellipse2D.Double screenSolid = new Ellipse2D.Double(screenX - (width*0.75/2), screenY - (height*0.75/2), (width*0.75), (height*0.75));
         if (this.playerUnit) {graphics.setColor(Color.GREEN);}
-        if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {graphics.draw(screenSolid);}
+        if (gamePanel.selected[0].x == gridX && gamePanel.selected[0].y == gridY) {graphics.draw(screenSolid);}
         graphics.setColor(Color.GRAY);
-        if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {
+        if (gamePanel.selected[0].x == gridX && gamePanel.selected[0].y == gridY) {
             if (path != null) {
             for (int i=0; i< (path.size()-2); i++){
                 graphics.drawLine(path.get(i).col, path.get(i).row, path.get(i+1).col, path.get(i+1).row);

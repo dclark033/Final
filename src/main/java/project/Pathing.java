@@ -27,18 +27,17 @@ public class Pathing {
                 nodes[i][j] = new PathingNode(i,j);
             }
         }
-    }
-
-    private void setStartNode(int x, int y) {
-        startNode = nodes[x][y];
-    }
-    
-    private void setTargetNode(int x, int y) {
-        targetNode = nodes[x][y];
-    }
-    
-    private void setCurrentNode(int x, int y) {
-        currentNode = nodes[x][y];
+        startNode = nodes[100][100];
+        targetNode = nodes[100][100];
+        currentNode = nodes[100][100];
+        for (int i=0; i < width; i++){
+            for (int j=0; j < height; j++){
+                nodes[i][j].reset();
+                int xDistance =Math.abs(targetNode.col - nodes[i][j].col);
+                int yDistance =Math.abs(startNode.row - nodes[i][j].row);
+                nodes[i][j].hCost =10* (xDistance + yDistance);
+            }
+        }
     }
     
     public void setSolid(Point location, Shape collider) {}
@@ -114,7 +113,7 @@ public class Pathing {
             }
         }
         if (bestNodeIndex != -1) {currentNode = open.get(bestNodeIndex);}
-        if (currentNode.col == targetNode.col && currentNode.row == targetNode.row) {
+        if (currentNode == targetNode) {
             reached = true;
         }
         steps++;
@@ -167,7 +166,7 @@ public class Pathing {
 
     private ArrayList<PathingNode> buildPath () {
         ArrayList<PathingNode> returnPath = new ArrayList<>();
-        setCurrentNode(targetNode.col, targetNode.row);
+        currentNode = targetNode;
         if (currentNode == startNode){
             returnPath.add(currentNode);
         }
@@ -219,14 +218,14 @@ public class Pathing {
     
     public ArrayList<PathingNode> findPath (int startX, int startY, int endX, int endY, Shape collider) {
         //setup
-        setStartNode(startX, startY);
-        setTargetNode(endX, endY);
-        setCurrentNode(startX, startY);
-        if (startNode == targetNode){reached = true;}
-        //search
+        startNode = nodes[startX][startY];
+        targetNode = nodes[endX][endY];
+        currentNode = nodes[startX][startY];
         reset();
-        //test reset
         //setFlags(collider);
+        
+        //search
+        if (startNode.col == targetNode.col && startNode.row == targetNode.row){reached = true;}
         if (targetNode.asteroidFlag || startNode.asteroidFlag) {
             searchLoop(false);
         }

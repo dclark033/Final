@@ -25,10 +25,10 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     int maxRadius = 106;
     GridNode gridNodes[][] = new GridNode[gridWidth][gridHeight];
     int resourcesCollected = 0;
-    int nextEntityID = 0;
+    private int nextEntityID = 0;
     Pathing pathing;
     MapLoader mapLoader;
-    int[] selected = new int[2];
+    Point selected[] = new Point[5];
     SoundPlayer sound = new SoundPlayer();
     int clickcooldown = 1;
     int frameWidth;
@@ -54,34 +54,27 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         pathing = new Pathing(gridWidth,gridHeight);
         mapLoader  = new MapLoader(this,pathing);
         resourcesCollected++;
-        nextEntityID++;
-        
-
-        //test entity
         for (int i=0; i < gridWidth; i++){
             for (int j=0; j < gridHeight; j++){
                 gridNodes[i][j] = new GridNode();
             }
         }
-        Entity testE1 = new Entity(nextEntityID, true, 1180, 600);
-        testE1.targetLocationX = 100;
-        testE1.targetLocationY = 100;
-        this.nextEntityID++;
-        Entity testE2 = new Entity(nextEntityID, true, 100, 600);
-        testE2.targetLocationX = 1180;
-        testE2.targetLocationY = 600;
-        this.nextEntityID++;
-        selected[0] = 100;
-        selected[1] = 100;
-        Base testB = new Base(nextEntityID, true, 100,300);
-        this.nextEntityID++;
-        ResourceNode testR = new ResourceNode(nextEntityID, false, 1180, 100);
-        this.nextEntityID++;
+
+
+        //test entity
+        Entity testE1 = new Entity(getNextEntityID(), true, 1180, 600);
+        testE1.setOrder(new Patrol(KeyEvent.VK_M, "move",new Point(1180,600), new Point (100, 100), new Point (1180,600)));
+        Entity testE2 = new Entity(getNextEntityID(), true, 100, 600);
+        testE2.setOrder(new Move(KeyEvent.VK_M, "move", new Point (1180, 600)));
+        selected[0] = new Point(100,600);
+        Base testB = new Base(getNextEntityID(), true, 100,300);
+        ResourceNode testR = new ResourceNode(getNextEntityID(), false, 1180, 100);
         gridNodes[1180][100].contained = testR;
         gridNodes[100][300].contained = testB;
         gridNodes[1180][600].contained = testE1;
         gridNodes[100][600].contained = testE2;
     }
+    
     //implement Runnable
     @Override
     public void run() {
@@ -179,9 +172,9 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             gridNodes[endPoint[0]][endPoint[1]].contained.gridX = endPoint[0];
             gridNodes[endPoint[0]][endPoint[1]].contained.gridY = endPoint[1];
             gridNodes[startPoint[0]][startPoint[1]].contained = null;
-            if (startPoint[0] == selected[0] && startPoint[1] == selected[1]) {
-                selected[0] = endPoint[0];
-                selected[1] = endPoint[1];
+            if (startPoint[0] == selected[0].x && startPoint[1] == selected[0].y) {
+                selected[0].x = endPoint[0];
+                selected[0].y = endPoint[1];
             }   
         }
     }
@@ -203,6 +196,11 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
 
     public void addResources () {
         resourcesCollected++;
+    }
+
+    public final int getNextEntityID () {
+        nextEntityID++;
+        return nextEntityID;
     }
     
     @Override
@@ -234,19 +232,16 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             for (int i = minX; i < maxX; i++) {
                 for (int j = minY; j < maxY; j++) {
                     if (gridNodes[i][j].contained != null) {
-                        selected[0] = i;
-                        selected[1] = j;
+                        selected[0].x = i;
+                        selected[0].y = j;
                     }
                 }
             }
         }
         else if (e.getButton() == MouseEvent.BUTTON3) {
             Point gridPoint = new Point(cameraPosition.x - (frameWidth / 2) + e.getPoint().x, cameraPosition.y - (frameHeight / 2) + e.getPoint().y);
-            if (gridNodes[selected[0]][selected[1]].contained != null && clickcooldown <= 0) {
-                gridNodes[selected[0]][selected[1]].contained.targetLocationX = gridPoint.x;
-                gridNodes[selected[0]][selected[1]].contained.targetLocationY = gridPoint.y;
-                gridNodes[selected[0]][selected[1]].contained.path = pathing.findPath(gridNodes[selected[0]][selected[1]].contained.gridX, gridNodes[selected[0]][selected[1]].contained.gridY, gridNodes[selected[0]][selected[1]].contained.targetLocationX, gridNodes[selected[0]][selected[1]].contained.targetLocationY, gridNodes[selected[0]][selected[1]].contained.getSolidArea());
-                clickcooldown = 5;
+            if (gridNodes[selected[0].x][selected[0].y].contained != null && clickcooldown <= 0) {
+                gridNodes[selected[0].x][selected[0].y].contained.setOrder(new Move(KeyEvent.VK_M, "move", gridPoint));
             }
         }
     }
@@ -291,7 +286,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
-        if (gridNodes[selected[0]][selected[1]].contained != null) {gridNodes[selected[0]][selected[1]].contained.handleKeyPress(code);}
+        if (gridNodes[selected[0].x][selected[0].y].contained != null) {gridNodes[selected[0].x][selected[0].y].contained.handleKeyPress(code);}
         switch (code) {
             case KeyEvent.VK_NUMPAD2 -> {cameraDown = false;}
             case KeyEvent.VK_NUMPAD4 -> {cameraLeft = false;}
