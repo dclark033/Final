@@ -27,11 +27,12 @@ public class Entity {
     public BufferedImage[] images = new BufferedImage[8];
     public Ellipse2D.Float solidAread = new Ellipse2D.Float();
     Order currentOrder;
-    int speed = 20;
+    int speed = 10;
     int currentHealth;
     int maxHealth;
     String name;
     Boolean orderChanged;
+    int facingTimer = 10;
 
     //test sound
 
@@ -76,7 +77,10 @@ public class Entity {
         }
         
         if (gridX == targetLocation.x && gridY == targetLocation.y){
-            if (currentOrder.getCode() == KeyEvent.VK_S) {}
+            if (currentOrder.getCode() == KeyEvent.VK_R) {
+                targetLocation = currentOrder.reachedLocation(new Point(gridX,gridY));
+                path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);
+            }
         }
         else {move(gamePanel, delta);}
         
@@ -130,18 +134,23 @@ public class Entity {
         orderChanged = true;
     }
 
+    private void setFacing (int face) {
+        if(facingTimer <= 0) {facing = face; facingTimer = 10;}
+        else {facingTimer--;}
+    }
+    
     void move (GamePanel gamePanel, double delta) {
         int moved = 0;
         int pathIndex = 0;
         while (moved < (speed * delta) && (speed * delta) > 1 && (pathIndex < path.size()-1)){
-                if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){facing = 5; moved +=14;}      //down-right
-                else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row == path.get(pathIndex).row){facing = 6; moved +=10;}//right
-                else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){facing = 7; moved +=14;} //up-right
-                else if (path.get(pathIndex+1).col == path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){facing = 4; moved +=10;}//down
-                else if (path.get(pathIndex+1).col == path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){facing = 0; moved +=10;}//up
-                else if (path.get(pathIndex+1).col < path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){facing = 3; moved +=14;} //down-left
-                else if (path.get(pathIndex+1).col < path.get(pathIndex).col && path.get(pathIndex+1).row == path.get(pathIndex).row){facing = 2; moved +=10;}//left
-                else if (path.get(pathIndex+1).col < path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){facing = 1; moved +=14;} //up-left
+                if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){setFacing(5); moved +=14;}      //down-right
+                else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row == path.get(pathIndex).row){setFacing(6); moved +=10;}//right
+                else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){setFacing(7); moved +=14;} //up-right
+                else if (path.get(pathIndex+1).col == path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){setFacing(4); moved +=10;}//down
+                else if (path.get(pathIndex+1).col == path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){setFacing(0); moved +=10;}//up
+                else if (path.get(pathIndex+1).col < path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){setFacing(3); moved +=14;} //down-left
+                else if (path.get(pathIndex+1).col < path.get(pathIndex).col && path.get(pathIndex+1).row == path.get(pathIndex).row){setFacing(2); moved +=10;}//left
+                else if (path.get(pathIndex+1).col < path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){setFacing(1); moved +=14;} //up-left
                 pathIndex++;
             }
         int[] startPoint = {gridX,gridY};

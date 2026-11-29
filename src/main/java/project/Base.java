@@ -49,8 +49,8 @@ public class Base extends Entity {
 
     private void advanceQueue(GamePanel gamePanel){
         Entity spawn = new Entity(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
-        spawn.targetLocation.x = targetLocation.x;
-        spawn.targetLocation.y = targetLocation.y;
+        spawn.targetLocation.x = gridX +200;
+        spawn.targetLocation.y = gridY;
         gamePanel.gridNodes[gridX+100][gridY].contained = spawn;
         queue.remove(0);
     }

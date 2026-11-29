@@ -1,3 +1,4 @@
+project\Medium.class
 project\BuildItem.class
 project\Entity.class
 project\MapLoader.class
@@ -10,6 +11,7 @@ project\Base.class
 project\Projectile.class
 project\Patrol.class
 project\PathingNode.class
+project\Small.class
 project\Final.class
 project\Pathing.class
 project\UI.class

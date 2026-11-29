@@ -24,4 +24,8 @@ public class Order {
     public Point getTargetLocation () {
         return targetLocation;
     }
+
+    public Point reachedLocation (Point currentLocation) {
+        return currentLocation;
+    }
 }

@@ -141,23 +141,11 @@ public class Pathing {
         for (int i=0; i < width; i++){
             for (int j=0; j < height; j++){
                 nodes[i][j].reset();
-                int xDistance =Math.abs(targetNode.col - nodes[i][j].col);
-                int yDistance =Math.abs(targetNode.row - nodes[i][j].row);
-                nodes[i][j].hCost =10* (xDistance + yDistance);
+                int xDistance =Math.abs(nodes[i][j].col - targetNode.col);
+                int yDistance =Math.abs(nodes[i][j].row - targetNode.row);
+                nodes[i][j].hCost =10 * (xDistance + yDistance);
             }
         }
-        // for (PathingNode node : checked) {
-        //     node.reset();
-        //     int xDistance = Math.abs(targetNode.col - node.col);
-        //     int yDistance = Math.abs(targetNode.col - node.col);
-        //     node.hCost = 10 * (xDistance + yDistance);
-        // }
-        // for (PathingNode node : open) {
-        //     node.reset();
-        //     int xDistance = Math.abs(targetNode.col - node.col);
-        //     int yDistance = Math.abs(targetNode.col - node.col);
-        //     node.hCost = 10 * (xDistance + yDistance);
-        // }
         open = new ArrayList<>();
         checked = new ArrayList<>();
         reached = false;
@@ -222,7 +210,7 @@ public class Pathing {
         targetNode = nodes[endX][endY];
         currentNode = nodes[startX][startY];
         reset();
-        //setFlags(collider);
+        setFlags(collider);
         
         //search
         if (startNode.col == targetNode.col && startNode.row == targetNode.row){reached = true;}

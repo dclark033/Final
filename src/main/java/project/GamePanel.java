@@ -38,6 +38,8 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     boolean cameraRight = false;
     boolean cameraUp = false;
     boolean cameraDown = false;
+    Boolean orderKeyPressed = false;
+    int orderKeyCode = KeyEvent.VK_M;
 
     //test runspeed
     public String testDelta = "";
@@ -61,18 +63,36 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         }
 
 
-        //test entity
-        Entity testE1 = new Entity(getNextEntityID(), true, 1180, 600);
-        testE1.setOrder(new Patrol(KeyEvent.VK_M, "move",new Point(1180,600), new Point (100, 100), new Point (1180,600)));
-        Entity testE2 = new Entity(getNextEntityID(), true, 100, 600);
-        testE2.setOrder(new Move(KeyEvent.VK_M, "move", new Point (1180, 600)));
-        selected[0] = new Point(100,600);
+        //add starter ship and base
+        Small testE3 = new Small(getNextEntityID(), true, 500, 300);
+        testE3.setOrder(new Patrol(KeyEvent.VK_R, "patrol",new Point(1180,300), new Point (1180, 300), new Point (500,300)));
+        gridNodes[500][300].contained = testE3;
         Base testB = new Base(getNextEntityID(), true, 100,300);
-        ResourceNode testR = new ResourceNode(getNextEntityID(), false, 1180, 100);
-        gridNodes[1180][100].contained = testR;
+        selected[0] = new Point(100,600);
         gridNodes[100][300].contained = testB;
-        gridNodes[1180][600].contained = testE1;
-        gridNodes[100][600].contained = testE2;
+
+        //add enemies
+        Entity testE1 = new Entity(getNextEntityID(), false, 2560, 1120);
+        testE1.setOrder(new Patrol(KeyEvent.VK_R, "patrol",new Point(2560,1120), new Point (2560, 1120), new Point (2560,2140)));
+        Medium testE2 = new Medium(getNextEntityID(), false, 2460, 1020);
+        testE2.setOrder(new Patrol(KeyEvent.VK_R, "patrol",new Point(2460,1020), new Point (2460, 1020), new Point (2560,300)));
+        Base testB2 = new Base(getNextEntityID(), false, 4920, 2040);
+        gridNodes[2560][1120].contained = testE1;
+        gridNodes[2460][1020].contained = testE2;
+        gridNodes[4920][2040].contained = testB2;
+        
+        //add resource nodes
+        ResourceNode testR1 = new ResourceNode(getNextEntityID(), false, 1280, 100);
+        gridNodes[1180][100].contained = testR1;
+        ResourceNode testR2 = new ResourceNode(getNextEntityID(), false, 448, 2010);
+        gridNodes[448][2010].contained = testR2;
+        ResourceNode testR3 = new ResourceNode(getNextEntityID(), false, 4672, 230);
+        gridNodes[4672][230].contained = testR3;
+        ResourceNode testR4 = new ResourceNode(getNextEntityID(), false, 3840, 2140);
+        gridNodes[3840][2140].contained = testR4;
+        
+        
+        
     }
     
     //implement Runnable
@@ -216,24 +236,44 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     @Override
     public void mouseReleased(MouseEvent e) {
         if (e.getButton() == MouseEvent.BUTTON1) {
-            Point location = e.getPoint();
-            int minX;
-            int minY;
-            int maxX;
-            int maxY;
-            if (location.x - maxRadius < 0){minX = 0;}
-            else {minX = location.x - maxRadius;}
-            if (location.y - maxRadius < 0){minY = 0;}
-            else {minY = location.y - maxRadius;}
-            if (location.x + maxRadius > gridWidth){maxX = gridWidth;}
-            else {maxX = location.x + maxRadius;}
-            if (location.y + maxRadius > gridHeight){maxY = gridHeight;}
-            else {maxY = location.y + maxRadius;}
-            for (int i = minX; i < maxX; i++) {
-                for (int j = minY; j < maxY; j++) {
-                    if (gridNodes[i][j].contained != null) {
-                        selected[0].x = i;
-                        selected[0].y = j;
+            Point gridPoint = new Point(cameraPosition.x - (frameWidth / 2) + e.getPoint().x, cameraPosition.y - (frameHeight / 2) + e.getPoint().y);
+            if (orderKeyPressed) {
+                if (gridNodes[selected[0].x][selected[0].y].contained != null) {
+                    switch (orderKeyCode) {
+                        case KeyEvent.VK_A -> {
+                            Attack order = new Attack(orderKeyCode, "atttack", gridPoint, 1);
+                            gridNodes[selected[0].x][selected[0].y].contained.setOrder(order);
+                        }
+                        case KeyEvent.VK_R -> {
+                            Point currentLocation = new Point(gridNodes[selected[0].x][selected[0].y].contained.gridX,
+                                                                gridNodes[selected[0].x][selected[0].y].contained.gridY
+                                                            );
+                            Patrol order = new Patrol(orderKeyCode, "patrol", selected[0], gridPoint, currentLocation);
+                            gridNodes[selected[0].x][selected[0].y].contained.setOrder(order);
+                        }
+                    }
+                }
+                orderKeyPressed = false;
+            }
+            else {
+                int minX;
+                int minY;
+                int maxX;
+                int maxY;
+                if (gridPoint.x - maxRadius < 0){minX = 0;}
+                else {minX = gridPoint.x - maxRadius;}
+                if (gridPoint.y - maxRadius < 0){minY = 0;}
+                else {minY = gridPoint.y - maxRadius;}
+                if (gridPoint.x + maxRadius > gridWidth){maxX = gridWidth;}
+                else {maxX = gridPoint.x + maxRadius;}
+                if (gridPoint.y + maxRadius > gridHeight){maxY = gridHeight;}
+                else {maxY = gridPoint.y + maxRadius;}
+                for (int i = minX; i < maxX; i++) {
+                    for (int j = minY; j < maxY; j++) {
+                        if (gridNodes[i][j].contained != null) {
+                            selected[0].x = i;
+                            selected[0].y = j;
+                        }
                     }
                 }
             }
@@ -242,6 +282,12 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             Point gridPoint = new Point(cameraPosition.x - (frameWidth / 2) + e.getPoint().x, cameraPosition.y - (frameHeight / 2) + e.getPoint().y);
             if (gridNodes[selected[0].x][selected[0].y].contained != null && clickcooldown <= 0) {
                 gridNodes[selected[0].x][selected[0].y].contained.setOrder(new Move(KeyEvent.VK_M, "move", gridPoint));
+                gridNodes[selected[0].x][selected[0].y].contained.path = pathing.findPath(
+                    gridNodes[selected[0].x][selected[0].y].contained.gridX,
+                    gridNodes[selected[0].x][selected[0].y].contained.gridY,
+                    gridNodes[selected[0].x][selected[0].y].contained.targetLocation.x,
+                    gridNodes[selected[0].x][selected[0].y].contained.targetLocation.y,
+                    gridNodes[selected[0].x][selected[0].y].contained.solidAread);
             }
         }
     }
@@ -286,7 +332,12 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
-        if (gridNodes[selected[0].x][selected[0].y].contained != null) {gridNodes[selected[0].x][selected[0].y].contained.handleKeyPress(code);}
+        //check orders
+        switch (code) {
+            case KeyEvent.VK_A -> {orderKeyCode = code; orderKeyPressed = true;}
+            case KeyEvent.VK_R -> {orderKeyCode = code; orderKeyPressed = true;}
+        }
+        //check camera
         switch (code) {
             case KeyEvent.VK_NUMPAD2 -> {cameraDown = false;}
             case KeyEvent.VK_NUMPAD4 -> {cameraLeft = false;}
@@ -294,6 +345,8 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             case KeyEvent.VK_NUMPAD8 -> {cameraUp = false;}
             default -> {}
         }
+        //pass to selected entity
+        if (gridNodes[selected[0].x][selected[0].y].contained != null) {gridNodes[selected[0].x][selected[0].y].contained.handleKeyPress(code);}
     }
 
     public void playSound () {

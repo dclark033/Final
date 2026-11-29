@@ -12,8 +12,14 @@ public class Patrol extends Order {
         locationTwo = location2;
     }
 
-    public Point reachedLocation () {
-        if (targetLocation == locationOne) {return locationTwo;}
+    @Override 
+    public Point getTargetLocation () {
+        return locationOne;
+    }
+
+    @Override
+    public Point reachedLocation (Point currentPoint) {
+        if (currentPoint.x == locationOne.x && currentPoint.y == locationOne.y) {return locationTwo;}
         else {return locationOne;}
     }
 }
