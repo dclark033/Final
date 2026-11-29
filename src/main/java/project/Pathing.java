@@ -1,5 +1,8 @@
 package project;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
@@ -13,6 +16,7 @@ public class Pathing {
     int steps = 0;
     int width;
     int height;
+    public ArrayList<Point> corners = new ArrayList<>();
 
     public Pathing () {
         width = 1280;
@@ -27,39 +31,44 @@ public class Pathing {
 
     private void setStartNode(int x, int y) {
         startNode = nodes[x][y];
-        currentNode = startNode;
     }
     
     private void setTargetNode(int x, int y) {
         targetNode = nodes[x][y];
     }
     
+    private void setCurrentNode(int x, int y) {
+        currentNode = nodes[x][y];
+    }
+    
     public void setSolids() {}
+
+    public void draw(Graphics2D graphics) {
+        for (Point vertex : corners) {
+            graphics.setColor(Color.RED);
+            graphics.drawRect(vertex.x, vertex.y, 1, 1);
+            graphics.setColor(Color.gray);
+        }
+    }
     
     void setFlags (Shape collider) {
-        for (int i=0; i < width; i++) {
-            for (int j=0; j < height; j++) {
-                if (nodes[i][j].solid) {
-                    if (collider instanceof Ellipse2D) {
-                        Ellipse2D.Double pathingEllipse = new Ellipse2D.Double(i - (collider.getBounds().getWidth() / 2), j - (collider.getBounds().getHeight() / 2), collider.getBounds().getWidth(), collider.getBounds().getHeight());
-                        if (pathingEllipse.intersects(nodes[i][j].collider)) {
-                            nodes[i][j].setSolidFlag();
-                        }
-                    }
-                }
-                if (nodes[i][j].asteroid) {
-                    if (collider != null) {
-                        int left = (int) (i - (collider.getBounds().getWidth() / 2));
-                        int top = (int) (j - (collider.getBounds().getHeight() / 2));
-                        Ellipse2D.Double pathingEllipse = new Ellipse2D.Double(left, top, collider.getBounds().getWidth(), collider.getBounds().getHeight());
-                        for (int x = left; x < left + collider.getBounds().getWidth(); x++) {
-                            for (int y = top; y < top + collider.getBounds().getHeight(); y++) {
-                                if (pathingEllipse.intersects(nodes[i][j].collider)) {
-                                    nodes[x][y].setAsteroidFlag();
-                                }
-                            }
-                        }
-                    }
+        for (Point p : corners) {
+            int positionX = (int) (p.x - (collider.getBounds().getWidth() / 2));
+            int positionY = (int) (p.y - (collider.getBounds().getHeight() / 2));
+            int lengthX = (int) collider.getBounds().getWidth();
+            int lengthY = (int) collider.getBounds().getHeight();
+            int minX = 0;
+            int minY = 0;
+            int maxX = width;
+            int maxY = height;
+            if (positionX > minX) {minX = positionX;}
+            if (positionY > minY) {minY = positionY;}
+            if (positionX + lengthX < maxX) {maxX = positionX + lengthX;}
+            if (positionY + lengthY < maxY) {maxY = positionY + lengthY;}
+            Ellipse2D.Double area = new Ellipse2D.Double(positionX, positionY, lengthX, lengthY);
+            for (int x=minX; x < maxX; x++) {
+                for (int y=minY; y < maxY; y++) {
+                    if(area.intersects(nodes[x][y].collider)) {nodes[x][y].setAsteroidFlag();}
                 }
             }
         }
@@ -73,18 +82,23 @@ public class Pathing {
         checked.add(currentNode);
         open.remove(currentNode);
         //open the surrounding nodes
-        if (y+1 < 704){openNode(nodes[x][y+1], avoidAsteroids);}
-        if (y-1 >= 0){openNode(nodes[x][y-1], avoidAsteroids);}
-        if (x+1 < 1280){openNode(nodes[x+1][y], avoidAsteroids);}
-        if (x+1 < 1280 && y+1 < 704){openNode(nodes[x+1][y+1], avoidAsteroids);}
-        if (x+1 < 1280 && y-1 >= 0){openNode(nodes[x+1][y-1], avoidAsteroids);}
-        if (x-1 >= 0){openNode(nodes[x-1][y], avoidAsteroids);}
-        if (x-1 >= 0 && y+1 < 704){openNode(nodes[x-1][y+1], avoidAsteroids);}
-        if (x-1 >= 0 && y-1 >= 0){openNode(nodes[x-1][y-1], avoidAsteroids);}
+        if (y+1 < height){openNode(nodes[x][y+1], avoidAsteroids);}                     //down
+        if (y-1 >= 0){openNode(nodes[x][y-1], avoidAsteroids);}                         //up
+        if (x+1 < width){openNode(nodes[x+1][y], avoidAsteroids);}                      //right
+        if (x+1 < width && y+1 < height){openNode(nodes[x+1][y+1], avoidAsteroids);}    //down-right
+        if (x+1 < width && y-1 >= 0){openNode(nodes[x+1][y-1], avoidAsteroids);}        //up-right
+        if (x-1 >= 0){openNode(nodes[x-1][y], avoidAsteroids);}                         //left
+        if (x-1 >= 0 && y+1 < height){openNode(nodes[x-1][y+1], avoidAsteroids);}       //down-left
+        if (x-1 >= 0 && y-1 >= 0){openNode(nodes[x-1][y-1], avoidAsteroids);}           //up-left
         //find the next node
-        int bestNodeIndex = 0;
-        int bestNodeFCost = 99999999;
-        for (int i=0; i<open.size(); i++) {
+        int bestNodeIndex = -1;
+        int bestNodeFCost = -1;
+        for (int i=0; i < open.size(); i++) {
+            //if first time always best node
+            if (bestNodeIndex == -1) {
+                bestNodeIndex = i;
+                bestNodeFCost = open.get(i).fCost;
+            }
             //check f cost
             if (open.get(i).fCost < bestNodeFCost) {
                 bestNodeIndex = i;
@@ -97,7 +111,7 @@ public class Pathing {
                 }
             }
         }
-        currentNode = open.get(bestNodeIndex);
+        if (bestNodeIndex != -1) {currentNode = open.get(bestNodeIndex);}
         if (currentNode.col == targetNode.col && currentNode.row == targetNode.row) {
             reached = true;
         }
@@ -122,33 +136,36 @@ public class Pathing {
         }
     }
     
-    public ArrayList<PathingNode> findPath (int startX, int startY, int endX, int endY, Shape collider) {
-        //reset previous
-        for (int i=0; i < 1280; i++){
-            for (int j=0; j < 704; j++){
+    private void reset() {
+        for (int i=0; i < width; i++){
+            for (int j=0; j < height; j++){
                 nodes[i][j].reset();
+                int xDistance =Math.abs(targetNode.col - nodes[i][j].col);
+                int yDistance =Math.abs(targetNode.row - nodes[i][j].row);
+                nodes[i][j].hCost =10* (xDistance + yDistance);
             }
         }
         open = new ArrayList<>();
         checked = new ArrayList<>();
         reached = false;
         steps = 0;
-        currentNode = startNode;
-        //setup
-        setFlags(collider);
+    }
+
+    private ArrayList<PathingNode> buildPath () {
         ArrayList<PathingNode> returnPath = new ArrayList<>();
-        setStartNode(startX, startY);
-        setTargetNode(endX, endY);
-        if (startNode == targetNode){reached = true;}
-        for (int i=0; i < 1280; i++){
-            for (int j=0; j < 704; j++){
-                int xDistance =Math.abs(targetNode.col - nodes[i][j].col);
-                int yDistance =Math.abs(targetNode.row - nodes[i][j].row);
-                nodes[i][j].hCost =10* (xDistance + yDistance);
-            }
+        setCurrentNode(targetNode.col, targetNode.row);
+        if (currentNode == startNode){
+            returnPath.add(currentNode);
         }
-        //search
-        while (!reached && steps < 901120) {
+        while (currentNode != startNode) {
+            returnPath.add(0, currentNode);
+            currentNode = currentNode.parent;
+        }
+        return returnPath;
+    }
+    
+    private void searchLoop (Boolean avoidAsteroids, PathingNode currentNode) {
+        while (!reached && steps < width * height) {
             //set costs
             if (currentNode.col-1 >= 0 && currentNode.row-1 >= 0){ //up-left
                 nodes[currentNode.col-1][currentNode.row-1].gCost+=14;
@@ -158,7 +175,7 @@ public class Pathing {
                 nodes[currentNode.col-1][currentNode.row].gCost+=10;
                 nodes[currentNode.col-1][currentNode.row].fCost = nodes[currentNode.col-1][currentNode.row].gCost + nodes[currentNode.col-1][currentNode.row].hCost;
             }
-            if (currentNode.col-1 >= 0 && currentNode.row+1 < 704){ //down-left
+            if (currentNode.col-1 >= 0 && currentNode.row+1 < height){ //down-left
                 nodes[currentNode.col-1][currentNode.row+1].gCost+=14;
                 nodes[currentNode.col-1][currentNode.row+1].fCost = nodes[currentNode.col-1][currentNode.row+1].gCost + nodes[currentNode.col-1][currentNode.row+1].hCost;
             }
@@ -166,34 +183,41 @@ public class Pathing {
                 nodes[currentNode.col][currentNode.row-1].gCost+=10;
                 nodes[currentNode.col][currentNode.row-1].fCost = nodes[currentNode.col][currentNode.row-1].gCost + nodes[currentNode.col][currentNode.row-1].hCost;
             }
-            if (currentNode.col >= 0 && currentNode.row+1 < 704){ //down
+            if (currentNode.col >= 0 && currentNode.row+1 < height){ //down
                 nodes[currentNode.col][currentNode.row+1].gCost+=10;
                 nodes[currentNode.col][currentNode.row+1].fCost = nodes[currentNode.col][currentNode.row+1].gCost + nodes[currentNode.col][currentNode.row+1].hCost;
             }
-            if (currentNode.col+1 < 1250 && currentNode.row-1 >= 0){ //up-right
+            if (currentNode.col+1 < width && currentNode.row-1 >= 0){ //up-right
                 nodes[currentNode.col+1][currentNode.row-1].gCost+=14;
                 nodes[currentNode.col+1][currentNode.row-1].fCost = nodes[currentNode.col+1][currentNode.row-1].gCost + nodes[currentNode.col+1][currentNode.row-1].hCost;
             }
-            if (currentNode.col+1 < 1250 && currentNode.row >= 0){ //right
+            if (currentNode.col+1 < width && currentNode.row >= 0){ //right
                 nodes[currentNode.col+1][currentNode.row].gCost+=10;
                 nodes[currentNode.col+1][currentNode.row].fCost = nodes[currentNode.col+1][currentNode.row].gCost + nodes[currentNode.col+1][currentNode.row].hCost;
             }
-            if (currentNode.col+1 < 1250 && currentNode.row+1 < 704){ //down-right
+            if (currentNode.col+1 < width && currentNode.row+1 < height){ //down-right
                 nodes[currentNode.col+1][currentNode.row+1].gCost+=14;
                 nodes[currentNode.col+1][currentNode.row+1].fCost = nodes[currentNode.col+1][currentNode.row+1].gCost + nodes[currentNode.col+1][currentNode.row+1].hCost;
             }
-            search(true);
+            search(avoidAsteroids);
         }
-        //path found
-        currentNode = targetNode;
-        if (currentNode.col == startNode.col && currentNode.row == startNode.row){
-            returnPath.add(currentNode);
+    }
+    
+    public ArrayList<PathingNode> findPath (int startX, int startY, int endX, int endY, Shape collider) {
+        //setup
+        setStartNode(startX, startY);
+        setTargetNode(endX, endY);
+        setCurrentNode(startX, startY);
+        if (startNode == targetNode){reached = true;}
+        //search
+        reset();
+        setFlags(collider);
+        searchLoop(true, currentNode);
+        if (!reached) {
+            reset();
+            searchLoop(false, currentNode);
         }
-        while ((currentNode.col != startNode.col) || (currentNode.row != startNode.row)) {
-            returnPath.add(0, currentNode);
-            currentNode = currentNode.parent;
-        }
-        return returnPath;
+        return buildPath();
     }
     
 }

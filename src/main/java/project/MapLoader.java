@@ -1,5 +1,6 @@
 package project;
 
+import java.awt.Point;
 import java.awt.Polygon;
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -50,7 +51,7 @@ public class MapLoader {
         ypoints[2] = 32;
         tile[5] = new Tile("/Asteroids/Top right.png", new Polygon(xpoints,ypoints,3));
 
-        //nebula
+        //stars
         tile[6] = new Tile("/Stars/1.png",new Polygon());
         tile[7] = new Tile("/Stars/2.png",new Polygon());
         tile[8] = new Tile("/Stars/3.png",new Polygon());
@@ -110,14 +111,24 @@ public class MapLoader {
                 if (mapTileNum[i][j] != 0) {
                     //move polygon
                     tile[mapTileNum[i][j]].solidArea.translate(i*gamePanel.tileWidth, j*gamePanel.tileHeight);
+                    //add vertexes to pathing.corners
+                    for (int t=0; t < tile[mapTileNum[i][j]].solidArea.npoints; t++) {
+                        Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[t], tile[mapTileNum[i][j]].solidArea.ypoints[t]);
+                        pathing.corners.add(vertex);
+                    }
                     //test intersect
                     for (int x=0; x< gamePanel.tileWidth; x++){
                         for (int y=0; y<gamePanel.tileHeight; y++){
                             int pointX = i*gamePanel.tileWidth + x;
                             int pointY = j*gamePanel.tileHeight + y;
-                            if (tile[mapTileNum[i][j]].solidArea.intersects(pathing.nodes[pointX][pointY].collider)) {pathing.nodes[pointX][pointY].setAsteroid();}
+                            if (tile[mapTileNum[i][j]].solidArea.intersects(pathing.nodes[pointX][pointY].collider)) {
+                                pathing.nodes[pointX][pointY].setAsteroid();
+                                pathing.nodes[pointX][pointY].setAsteroidFlag();
+                            }
                         }
                     }
+                    //reset move polygon
+                    tile[mapTileNum[i][j]].solidArea.translate(-i*gamePanel.tileWidth, -j*gamePanel.tileHeight);
                 }
             }
         }

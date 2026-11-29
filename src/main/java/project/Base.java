@@ -35,22 +35,24 @@ public class Base extends Entity {
         this.name = "base";
         Ellipse2D.Float ellipse = new Ellipse2D.Float(gridX - (float) (width*0.75/2), gridY - (float) (height*0.75/2), (float) (width*0.75), (float) (height*0.75));
         this.setSolidAread(ellipse);
+        timer = 120;
     }
 
     private void handleTimer(GamePanel gamePanel, double delta){
         timer -= 1 * delta;
         if (timer <= 0 && !queue.isEmpty()) {
             advanceQueue(gamePanel);
+            timer = 120;
         }
 
     }
 
     private void advanceQueue(GamePanel gamePanel){
-        Entity spawn = new Entity(gamePanel.nextEntityID, playerUnit, gridX+1, gridY);
-        gamePanel.gridNodes[gridX+1][gridY].contained = spawn;
+        Entity spawn = new Entity(gamePanel.nextEntityID, playerUnit, gridX+100, gridY);
+        spawn.targetLocationX = targetLocationX;
+        spawn.targetLocationY = targetLocationY;
+        gamePanel.gridNodes[gridX+100][gridY].contained = spawn;
         gamePanel.nextEntityID++;
-        gamePanel.gridNodes[gridX+1][gridY].contained.targetLocationX = gridX +100;
-        gamePanel.gridNodes[gridX+1][gridY].contained.targetLocationY = gridY +100;
         queue.remove(0);
     }
 
@@ -63,7 +65,7 @@ public class Base extends Entity {
     }
 
     @Override
-    public void keyPressed(int Key) {
+    public void handleKeyPress(int Key) {
         if (Key == KeyEvent.VK_Q){addToQueue("type");}
     }
 
@@ -77,6 +79,13 @@ public class Base extends Entity {
         if (this.playerUnit) {graphics.setColor(Color.GREEN);}
         if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {graphics.draw(solidAread);}
         graphics.setColor(Color.GRAY);
+        if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {
+            if (path != null) {
+            for (int i=0; i< (path.size()-2); i++){
+                graphics.drawLine(path.get(i).col, path.get(i).row, path.get(i+1).col, path.get(i+1).row);
+            }
+        }
+        }
         graphics.drawImage(image, gridX - (image.getWidth() / 2), gridY- (image.getHeight() / 2), null);
     }
 

@@ -30,6 +30,10 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     MapLoader mapLoader = new MapLoader(this,pathing);
     int[] selected = new int[2];
     SoundPlayer sound = new SoundPlayer();
+    int clickcooldown = 1;
+
+    //test runspeed
+    String testDelta = "";
 
     //constructor
     public GamePanel () {
@@ -47,7 +51,9 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
                 gridNodes[i][j] = new GridNode();
             }
         }
-        Entity testE1 = new Entity(nextEntityID, false, 100, 100);
+        Entity testE1 = new Entity(nextEntityID, true, 1180, 600);
+        testE1.targetLocationX = 100;
+        testE1.targetLocationY = 100;
         this.nextEntityID++;
         Entity testE2 = new Entity(nextEntityID, true, 100, 600);
         testE2.targetLocationX = 1180;
@@ -61,7 +67,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         this.nextEntityID++;
         gridNodes[1180][100].contained = testR;
         gridNodes[100][300].contained = testB;
-        gridNodes[100][100].contained = testE1;
+        gridNodes[1180][600].contained = testE1;
         gridNodes[100][600].contained = testE2;
     }
     //implement Runnable
@@ -76,10 +82,12 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             delta += (currentTime - lastTime) / drawInterval;
             lastTime = currentTime;
             if (delta >= 1) {
+                testDelta = Double.toString(delta);
                 update(delta);
                 repaint();
-                delta--;
+                delta = 0;
             }
+            if (clickcooldown > 0) {clickcooldown -= delta;}
         }
     }
     
@@ -128,7 +136,8 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
                 }
             }
         }
-        //draw UI
+        //test corners
+        pathing.draw(g2);
         //end
         g2.dispose();
     }
@@ -202,10 +211,11 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             }
         }
         else if (e.getButton() == MouseEvent.BUTTON3) {
-            if (gridNodes[selected[0]][selected[1]].contained != null) {
+            if (gridNodes[selected[0]][selected[1]].contained != null && clickcooldown <= 0) {
                 gridNodes[selected[0]][selected[1]].contained.targetLocationX = e.getPoint().x;
                 gridNodes[selected[0]][selected[1]].contained.targetLocationY = e.getPoint().y;
                 gridNodes[selected[0]][selected[1]].contained.path = pathing.findPath(gridNodes[selected[0]][selected[1]].contained.gridX, gridNodes[selected[0]][selected[1]].contained.gridY, gridNodes[selected[0]][selected[1]].contained.targetLocationX, gridNodes[selected[0]][selected[1]].contained.targetLocationY, gridNodes[selected[0]][selected[1]].contained.getSolidArea());
+                clickcooldown = 5;
             }
         }
     }
@@ -243,8 +253,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
-        gridNodes[100][300].contained.keyPressed(code);
-        gridNodes[selected[0]][selected[1]].contained.handleKeyPress(code);
+        if (gridNodes[selected[0]][selected[1]].contained != null) {gridNodes[selected[0]][selected[1]].contained.handleKeyPress(code);}
     }
 
     public void playSound () {

@@ -59,9 +59,8 @@ public class Entity {
         } catch (IOException e) {
             e.printStackTrace();
         }
+        setSolidAread(new Ellipse2D.Float(gridX - (float) (width*0.75/2), gridY - (float) (height*0.75/2), (float) (width*0.75), (float) (height*0.75)));
     }
-    
-    public void keyPressed (int key) {}
 
     public void update(Pathing pathing,double delta, GamePanel gamePanel){
         if (path == null) {
@@ -77,8 +76,9 @@ public class Entity {
             else if (targetLocationY == 604){targetLocationY = 100;}
             path = pathing.findPath(gridX,gridY,targetLocationX,targetLocationY, solidAread);
         }
+        else {move(gamePanel, delta);}
         
-        move(gamePanel, delta);
+        
 
         //test projectile
         Point targetLocation = checkForTarget(range, gamePanel);
@@ -96,7 +96,7 @@ public class Entity {
         if (currentHealth <= 0){gamePanel.gridNodes[gridX][gridY].contained = null;}
     }
 
-    public void setSolidAread(Ellipse2D.Float solidAread) {
+    public final void setSolidAread(Ellipse2D.Float solidAread) {
         this.solidAread = solidAread;
     }
 
@@ -120,7 +120,7 @@ public class Entity {
     void move (GamePanel gamePanel, double delta) {
         int moved = 0;
         int pathIndex = 0;
-        while (moved < (speed * delta) && (pathIndex < path.size()-1)){
+        while (moved < (speed * delta) && (speed * delta) > 1 && (pathIndex < path.size()-1)){
                 if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row > path.get(pathIndex).row){facing = 5; moved +=14;}      //down-right
                 else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row == path.get(pathIndex).row){facing = 6; moved +=10;}//right
                 else if (path.get(pathIndex+1).col > path.get(pathIndex).col && path.get(pathIndex+1).row < path.get(pathIndex).row){facing = 7; moved +=14;} //up-right
