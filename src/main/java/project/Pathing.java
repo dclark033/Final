@@ -164,7 +164,7 @@ public class Pathing {
         return returnPath;
     }
     
-    private void searchLoop (Boolean avoidAsteroids, PathingNode currentNode) {
+    private void searchLoop (Boolean avoidAsteroids) {
         while (!reached && steps < width * height) {
             //set costs
             if (currentNode.col-1 >= 0 && currentNode.row-1 >= 0){ //up-left
@@ -212,10 +212,15 @@ public class Pathing {
         //search
         reset();
         setFlags(collider);
-        searchLoop(true, currentNode);
+        if (targetNode.asteroidFlag) {
+            searchLoop(false);
+        }
+        else {
+            searchLoop(true);
+        }
         if (!reached) {
             reset();
-            searchLoop(false, currentNode);
+            searchLoop(false);
         }
         return buildPath();
     }
