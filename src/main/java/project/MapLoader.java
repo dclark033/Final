@@ -90,7 +90,7 @@ public class MapLoader {
             BufferedReader br = new BufferedReader(new InputStreamReader(is));
             int col = 0;
             int row = 0;
-            while (col < (gamePanel.frameWidth / gamePanel.tileWidth) && row < (gamePanel.frameHeight / gamePanel.tileHeight)) {
+            while (col < (gamePanel.frameWidth / gamePanel.tileWidth) && row < (gamePanel.frameHeight / gamePanel.tileHeight)+4) {
                 String line = br.readLine();
 
                 while (col < (gamePanel.frameWidth / gamePanel.tileWidth)) {
@@ -114,11 +114,30 @@ public class MapLoader {
                 if (mapTileNum[i][j] != 0) {
                     //move polygon
                     tile[mapTileNum[i][j]].solidArea.translate(i*gamePanel.tileWidth, j*gamePanel.tileHeight);
+
                     //add vertexes to pathing.corners
-                    for (int t=0; t < tile[mapTileNum[i][j]].solidArea.npoints; t++) {
-                        Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[t], tile[mapTileNum[i][j]].solidArea.ypoints[t]);
-                        pathing.corners.add(vertex);
+                    Boolean left = false;
+                    Boolean right = false;
+                    Boolean up = false;
+                    Boolean down = false;
+                    Boolean inside = false;
+                    if (i - 1 > 0 && mapTileNum[i-1][j] != 0) {left = true;}
+                    else if (i - 1 <= 0) {left = true;}
+                    if (i + 1 < gamePanel.mapWidth && mapTileNum[i+1][j] != 0) {right = true;}
+                    else if (i + 1 >= gamePanel.mapWidth) {right = true;}
+                    if (j -1 > 0 && mapTileNum[i][j-1] != 0) {up = true;}
+                    else if (j - 1 <= 0) {up = true;}
+                    if (j + 1 < gamePanel.mapHeight && mapTileNum[i][j+1] != 0) {down = true;}
+                    else if (j + 1 >= gamePanel.mapWidth) {down = true;}
+                    if (left && right && down && up) {inside = true;}
+                    if (inside) {}
+                    else {
+                        for (int t=0; t < tile[mapTileNum[i][j]].solidArea.npoints; t++) {
+                            Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[t], tile[mapTileNum[i][j]].solidArea.ypoints[t]);
+                            pathing.corners.add(vertex);
+                        }
                     }
+
                     //test intersect
                     for (int x=0; x< gamePanel.tileWidth; x++){
                         for (int y=0; y<gamePanel.tileHeight; y++){
@@ -130,10 +149,13 @@ public class MapLoader {
                             }
                         }
                     }
+
                     //reset move polygon
                     tile[mapTileNum[i][j]].solidArea.translate(-i*gamePanel.tileWidth, -j*gamePanel.tileHeight);
                 }
             }
         }
+        //remove duplicates in pathing.corners
+        pathing.removeDuplicateCorners();
     }
 }

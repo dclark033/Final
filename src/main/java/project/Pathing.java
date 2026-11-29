@@ -1,5 +1,7 @@
 package project;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
@@ -40,6 +42,16 @@ public class Pathing {
     }
     
     public void setSolid(Point location, Shape collider) {}
+    
+    public void removeDuplicateCorners () {
+        ArrayList<Point> newList = new ArrayList<>();
+        for (Point point : corners) {
+            if (!newList.contains(point)) {
+                newList.add(point);
+            }
+        }
+        corners = newList;
+    }
 
     void setFlags (Shape collider) {
         for (Point p : corners) {
@@ -135,6 +147,18 @@ public class Pathing {
                 nodes[i][j].hCost =10* (xDistance + yDistance);
             }
         }
+        // for (PathingNode node : checked) {
+        //     node.reset();
+        //     int xDistance = Math.abs(targetNode.col - node.col);
+        //     int yDistance = Math.abs(targetNode.col - node.col);
+        //     node.hCost = 10 * (xDistance + yDistance);
+        // }
+        // for (PathingNode node : open) {
+        //     node.reset();
+        //     int xDistance = Math.abs(targetNode.col - node.col);
+        //     int yDistance = Math.abs(targetNode.col - node.col);
+        //     node.hCost = 10 * (xDistance + yDistance);
+        // }
         open = new ArrayList<>();
         checked = new ArrayList<>();
         reached = false;
@@ -215,4 +239,12 @@ public class Pathing {
         return buildPath();
     }
     
+    public void draw (Graphics2D graphics, GamePanel gamePanel) {
+        graphics.setColor(Color.RED);
+        for (Point vertex : corners) {
+            Point screenPoint = new Point(vertex.x - gamePanel.cameraPosition.x + (gamePanel.frameWidth / 2), vertex.y - gamePanel.cameraPosition.y + (gamePanel.frameHeight / 2));
+            graphics.drawRect(screenPoint.x, screenPoint.y, 1, 1);
+        }
+        graphics.setColor(Color.GRAY);
+    }
 }

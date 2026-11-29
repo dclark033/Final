@@ -49,7 +49,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         this.setDoubleBuffered(true);
         this.setFocusable(true);
         frameWidth = 2560;
-        frameHeight = 1048;
+        frameHeight = 1049;
         cameraPosition = new Point(1280, 524);
         pathing = new Pathing(gridWidth,gridHeight);
         mapLoader  = new MapLoader(this,pathing);
@@ -126,10 +126,10 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             if (location[0] != gridNodes[location[0]][location[1]].contained.gridX && location[1] != gridNodes[location[0]][location[1]].contained.gridY) {System.err.println("mismatch");}
             gridNodes[location[0]][location[1]].update(pathing,delta,this);
         }
-        if (cameraUp && cameraPosition.y > (frameHeight / 2)) {cameraPosition.y--;}
-        if (cameraDown && cameraPosition.y < gridHeight - (frameHeight / 2)) {cameraPosition.y++;}
-        if (cameraLeft && cameraPosition.x > (frameWidth / 2)) {cameraPosition.x--;}
-        if (cameraRight && cameraPosition.x < gridWidth - (frameWidth / 2)) {cameraPosition.x++;}
+        if (cameraUp && cameraPosition.y > (frameHeight / 2) + 10) {cameraPosition.y-= 10;}
+        if (cameraDown && cameraPosition.y < gridHeight - (frameHeight / 2) - 10) {cameraPosition.y+= 10;}
+        if (cameraLeft && cameraPosition.x > (frameWidth / 2) + 10) {cameraPosition.x-= 10;}
+        if (cameraRight && cameraPosition.x < gridWidth - (frameWidth / 2) - 10) {cameraPosition.x+= 10;}
     }
     
     //draw
@@ -140,8 +140,8 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         Graphics2D g2 = (Graphics2D)g;
         g2.setColor(Color.GRAY);
         //draw background
-        for (int i=0; i < (frameWidth / tileWidth); i++){
-            for (int j=0; j < (frameHeight / tileHeight); j++){
+        for (int i=0; i <= (frameWidth / tileWidth); i++){
+            for (int j=0; j <= (frameHeight / tileHeight + 2); j++){
                 mapLoader.tile[mapLoader.starsTileNum[i][j]].draw(g2, i*tileWidth, j*tileHeight);
             }
         }
@@ -151,9 +151,9 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         topLeft.y = (int) (topLeft.y / tileWidth);
         int maxX = (int) (topLeft.x + (frameWidth / tileWidth));
         int maxY = (int) (topLeft.y + (frameHeight / tileHeight));
-        for (int i = topLeft.x; i < maxX; i ++) {
-            for (int j = topLeft.y; j < maxY; j++) {
-                mapLoader.tile[mapLoader.mapTileNum[i][j]].draw(g2, i * tileWidth - (cameraPosition.x % (frameWidth / 2)), j * tileHeight - (cameraPosition.y % (frameHeight / 2)));
+        for (int i = topLeft.x; i <= maxX; i ++) {
+            for (int j = topLeft.y; j <= maxY; j++) {
+                mapLoader.tile[mapLoader.mapTileNum[i][j]].draw(g2, i * tileWidth - cameraPosition.x + (frameWidth / 2), j * tileHeight - cameraPosition.y + (frameHeight / 2));
             }
         }
 
@@ -166,6 +166,8 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
                 }
             }
         }
+        //test corners
+        pathing.draw(g2, this);
         //end
         g2.dispose();
     }
@@ -239,9 +241,10 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             }
         }
         else if (e.getButton() == MouseEvent.BUTTON3) {
+            Point gridPoint = new Point(e.getLocationOnScreen().x - cameraPosition.x + (frameWidth / 2), e.getPoint().y - cameraPosition.y + (frameWidth / 2));
             if (gridNodes[selected[0]][selected[1]].contained != null && clickcooldown <= 0) {
-                gridNodes[selected[0]][selected[1]].contained.targetLocationX = e.getPoint().x;
-                gridNodes[selected[0]][selected[1]].contained.targetLocationY = e.getPoint().y;
+                gridNodes[selected[0]][selected[1]].contained.targetLocationX = gridPoint.x;
+                gridNodes[selected[0]][selected[1]].contained.targetLocationY = gridPoint.y;
                 gridNodes[selected[0]][selected[1]].contained.path = pathing.findPath(gridNodes[selected[0]][selected[1]].contained.gridX, gridNodes[selected[0]][selected[1]].contained.gridY, gridNodes[selected[0]][selected[1]].contained.targetLocationX, gridNodes[selected[0]][selected[1]].contained.targetLocationY, gridNodes[selected[0]][selected[1]].contained.getSolidArea());
                 clickcooldown = 5;
             }
