@@ -21,7 +21,7 @@ import javax.swing.Timer;
 
 class UI extends JPanel implements ActionListener {
     GamePanel gamePanel;
-    int width = 1280;
+    int width = 2560;
     int height = 320;
     JPanel miniMap;
     JPanel orderButtons;

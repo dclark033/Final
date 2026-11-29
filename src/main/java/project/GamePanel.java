@@ -15,34 +15,46 @@ import javax.swing.event.MouseInputListener;
 
 public class GamePanel extends JPanel implements Runnable, MouseInputListener, KeyListener{
     //setup
-    int gridWidth = 1280;
-    int gridHeight = 704;
     Thread gameThread;
-    int mapWidth = 20;
-    int mapHeight = 22;
+    int mapWidth = 80;
+    int mapHeight = 70;
     int tileWidth = 64;
     int tileHeight = 32;
+    int gridWidth = mapWidth * tileWidth;
+    int gridHeight = mapHeight * tileHeight;
     int maxRadius = 106;
     GridNode gridNodes[][] = new GridNode[gridWidth][gridHeight];
     int resourcesCollected = 0;
     int nextEntityID = 0;
-    Pathing pathing = new Pathing();
-    MapLoader mapLoader = new MapLoader(this,pathing);
+    Pathing pathing;
+    MapLoader mapLoader;
     int[] selected = new int[2];
     SoundPlayer sound = new SoundPlayer();
     int clickcooldown = 1;
+    int frameWidth;
+    int frameHeight;
+    Point cameraPosition;
+    boolean cameraLeft = false;
+    boolean cameraRight = false;
+    boolean cameraUp = false;
+    boolean cameraDown = false;
 
     //test runspeed
     String testDelta = "";
 
     //constructor
     public GamePanel () {
-        this.setPreferredSize(new Dimension(gridWidth,gridHeight));
+        this.setPreferredSize(new Dimension(2560,1120));
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.setFocusable(true);
-        this.resourcesCollected++;
-        this.nextEntityID++;
+        frameWidth = 2560;
+        frameHeight = 1048;
+        cameraPosition = new Point(1280, 524);
+        pathing = new Pathing(gridWidth,gridHeight);
+        mapLoader  = new MapLoader(this,pathing);
+        resourcesCollected++;
+        nextEntityID++;
         
 
         //test entity
@@ -92,6 +104,9 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     }
     
     public void startThread() {
+        frameWidth = this.getWidth();
+        frameHeight = this.getHeight();
+        cameraPosition = new Point(frameWidth / 2, frameHeight / 2);
         gameThread = new Thread(this);
         gameThread.start();
     }
@@ -111,6 +126,10 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             if (location[0] != gridNodes[location[0]][location[1]].contained.gridX && location[1] != gridNodes[location[0]][location[1]].contained.gridY) {System.err.println("mismatch");}
             gridNodes[location[0]][location[1]].update(pathing,delta,this);
         }
+        if (cameraUp && cameraPosition.y > (frameHeight / 2)) {cameraPosition.y--;}
+        if (cameraDown && cameraPosition.y < gridHeight - (frameHeight / 2)) {cameraPosition.y++;}
+        if (cameraLeft && cameraPosition.x > (frameWidth / 2)) {cameraPosition.x--;}
+        if (cameraRight && cameraPosition.x < gridWidth - (frameWidth / 2)) {cameraPosition.x++;}
     }
     
     //draw
@@ -121,23 +140,32 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         Graphics2D g2 = (Graphics2D)g;
         g2.setColor(Color.GRAY);
         //draw background
-        for (int i=0; i < mapWidth; i++){
-            for (int j=0; j < mapHeight; j++){
+        for (int i=0; i < (frameWidth / tileWidth); i++){
+            for (int j=0; j < (frameHeight / tileHeight); j++){
                 mapLoader.tile[mapLoader.starsTileNum[i][j]].draw(g2, i*tileWidth, j*tileHeight);
-                mapLoader.tile[mapLoader.mapTileNum[i][j]].draw(g2, i*tileWidth, j*tileHeight);
             }
         }
+        //draw terrain
+        Point topLeft = new Point(cameraPosition.x - (frameWidth/2), cameraPosition.y - (frameHeight / 2));
+        topLeft.x = (int) (topLeft.x / tileWidth);
+        topLeft.y = (int) (topLeft.y / tileWidth);
+        int maxX = (int) (topLeft.x + (frameWidth / tileWidth));
+        int maxY = (int) (topLeft.y + (frameHeight / tileHeight));
+        for (int i = topLeft.x; i < maxX; i ++) {
+            for (int j = topLeft.y; j < maxY; j++) {
+                mapLoader.tile[mapLoader.mapTileNum[i][j]].draw(g2, i * tileWidth - (cameraPosition.x % (frameWidth / 2)), j * tileHeight - (cameraPosition.y % (frameHeight / 2)));
+            }
+        }
+
         //draw unit
-        for (int i=0; i < gridWidth - 1; i++){
-            for (int j=0; j < gridHeight; j++){
+        for (int i=cameraPosition.x - (frameWidth/2); i < cameraPosition.x + (frameWidth/2); i++){
+            for (int j=cameraPosition.y - (frameHeight / 2); j < cameraPosition.y + (frameHeight / 2); j++){
                 if (gridNodes[i][j] != null) {
                     if (gridNodes[i][j].contained != null) {
                     gridNodes[i][j].contained.draw(g2,this);}
                 }
             }
         }
-        //test corners
-        pathing.draw(g2);
         //end
         g2.dispose();
     }
@@ -247,13 +275,27 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
 
     @Override
     public void keyPressed(KeyEvent e) {
-        //throw new UnsupportedOperationException("Not supported yet.");
+        int code = e.getKeyCode();
+        switch (code) {
+            case KeyEvent.VK_NUMPAD2 -> {cameraDown = true;}
+            case KeyEvent.VK_NUMPAD4 -> {cameraLeft = true;}
+            case KeyEvent.VK_NUMPAD6 -> {cameraRight = true;}
+            case KeyEvent.VK_NUMPAD8 -> {cameraUp = true;}
+            default -> {}
+        }
     }
 
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
         if (gridNodes[selected[0]][selected[1]].contained != null) {gridNodes[selected[0]][selected[1]].contained.handleKeyPress(code);}
+        switch (code) {
+            case KeyEvent.VK_NUMPAD2 -> {cameraDown = false;}
+            case KeyEvent.VK_NUMPAD4 -> {cameraLeft = false;}
+            case KeyEvent.VK_NUMPAD6 -> {cameraRight = false;}
+            case KeyEvent.VK_NUMPAD8 -> {cameraUp = false;}
+            default -> {}
+        }
     }
 
     public void playSound () {

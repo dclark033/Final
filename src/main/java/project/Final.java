@@ -20,7 +20,7 @@ public class Final {
         JFrame window = new JFrame();
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setTitle("RTS Project");
-        window.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        
 
         //create game panel and UI panel
         GamePanel gamePanel = new GamePanel();
@@ -37,6 +37,7 @@ public class Final {
         window.pack();
         window.setLocationRelativeTo(null);
         window.setVisible(true);
+        window.setExtendedState(JFrame.MAXIMIZED_BOTH);
         window.setResizable(true);
 
         gamePanel.startThread();

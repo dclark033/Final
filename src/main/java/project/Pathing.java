@@ -1,7 +1,5 @@
 package project;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
@@ -18,12 +16,12 @@ public class Pathing {
     int height;
     public ArrayList<Point> corners = new ArrayList<>();
 
-    public Pathing () {
-        width = 1280;
-        height = 704;
+    public Pathing (int width, int height) {
+        this.width = width;
+        this.height = height;
         nodes = new PathingNode[width][height];
-        for (int i=0; i < 1280; i++){
-            for (int j=0; j < 704; j++){
+        for (int i=0; i < width; i++){
+            for (int j=0; j < height; j++){
                 nodes[i][j] = new PathingNode(i,j);
             }
         }
@@ -41,16 +39,8 @@ public class Pathing {
         currentNode = nodes[x][y];
     }
     
-    public void setSolids() {}
+    public void setSolid(Point location, Shape collider) {}
 
-    public void draw(Graphics2D graphics) {
-        for (Point vertex : corners) {
-            graphics.setColor(Color.RED);
-            graphics.drawRect(vertex.x, vertex.y, 1, 1);
-            graphics.setColor(Color.gray);
-        }
-    }
-    
     void setFlags (Shape collider) {
         for (Point p : corners) {
             int positionX = (int) (p.x - (collider.getBounds().getWidth() / 2));
@@ -165,7 +155,7 @@ public class Pathing {
     }
     
     private void searchLoop (Boolean avoidAsteroids) {
-        while (!reached && steps < width * height) {
+        while (!reached && steps < width * height / 10) {
             //set costs
             if (currentNode.col-1 >= 0 && currentNode.row-1 >= 0){ //up-left
                 nodes[currentNode.col-1][currentNode.row-1].gCost+=14;

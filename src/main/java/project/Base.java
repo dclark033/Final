@@ -76,8 +76,11 @@ public class Base extends Entity {
 
     @Override
     public void draw(Graphics2D graphics, GamePanel gamePanel) {
+        int screenX = gridX - gamePanel.cameraPosition.x + (gamePanel.frameWidth / 2);
+        int screenY = gridY - gamePanel.cameraPosition.y + (gamePanel.frameHeight / 2);
+        Ellipse2D.Double screenSolid = new Ellipse2D.Double(screenX - (width*0.75/2), screenY - (height*0.75/2), (width*0.75), (height*0.75));
         if (this.playerUnit) {graphics.setColor(Color.GREEN);}
-        if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {graphics.draw(solidAread);}
+        if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {graphics.draw(screenSolid);}
         graphics.setColor(Color.GRAY);
         if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {
             if (path != null) {
@@ -86,7 +89,7 @@ public class Base extends Entity {
             }
         }
         }
-        graphics.drawImage(image, gridX - (image.getWidth() / 2), gridY- (image.getHeight() / 2), null);
+        graphics.drawImage(image, screenX - (image.getWidth() / 2), screenY- (image.getHeight() / 2), null);
     }
 
 }

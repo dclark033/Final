@@ -101,16 +101,22 @@ public class Entity {
     }
 
     public void draw(Graphics2D graphics, GamePanel gamePanel){
+        int screenX = gridX - gamePanel.cameraPosition.x + (gamePanel.frameWidth / 2);
+        int screenY = gridY - gamePanel.cameraPosition.y + (gamePanel.frameHeight / 2);
+        Ellipse2D.Double screenSolid = new Ellipse2D.Double(screenX - (width*0.75/2), screenY - (height*0.75/2), (width*0.75), (height*0.75));
         if (path != null) {
             for (int i=0; i< (path.size()-2); i++){
-                graphics.drawLine(path.get(i).col, path.get(i).row, path.get(i+1).col, path.get(i+1).row);
+                graphics.drawLine(path.get(i).col  - gamePanel.cameraPosition.x + (gamePanel.frameWidth / 2), 
+                                  path.get(i).row - gamePanel.cameraPosition.y + (gamePanel.frameHeight / 2), 
+                                  path.get(i+1).col - gamePanel.cameraPosition.x + (gamePanel.frameWidth / 2), 
+                                  path.get(i+1).row - gamePanel.cameraPosition.y + (gamePanel.frameHeight / 2));
             }
         }
         if (this.playerUnit) {graphics.setColor(Color.GREEN);}
         else {graphics.setColor(Color.RED);}
-        if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {graphics.draw(solidAread);}
+        if (gamePanel.selected[0] == gridX && gamePanel.selected[1] == gridY) {graphics.draw(screenSolid);}
         graphics.setColor(Color.GRAY);
-        graphics.drawImage(images[facing], gridX - (images[facing].getWidth() / 2), gridY- (images[facing].getHeight() / 2), null);
+        graphics.drawImage(images[facing], screenX - (images[facing].getWidth() / 2), screenY - (images[facing].getHeight() / 2), null);
     }
 
     public String getName() {

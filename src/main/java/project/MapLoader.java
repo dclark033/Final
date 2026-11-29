@@ -11,14 +11,15 @@ public class MapLoader {
     String starsPath;
     GamePanel gamePanel;
     Tile[] tile;
-    int mapTileNum[][] = new int[20][22];
-    int starsTileNum[][] = new int[20][22];
+    int mapTileNum[][];
+    int starsTileNum[][];
 
     @SuppressWarnings({"UseSpecificCatch", "CallToPrintStackTrace"})
     public MapLoader (GamePanel gp, Pathing pathing) {
         gamePanel = gp;
         mapTileNum = new int[gamePanel.mapWidth][gamePanel.mapHeight];
-        tile = new Tile[11];
+        starsTileNum = new int[gamePanel.mapWidth][gamePanel.mapHeight];
+        tile = new Tile[12];
         mapPath = "/map.txt";
         starsPath = "/stars.txt";
 
@@ -28,34 +29,36 @@ public class MapLoader {
         int[] xpoints = {0,64,64,0};
         int[] ypoints = {0,0,32,32};
         tile[1] = new Tile("/Asteroids/Center1.png",new Polygon(xpoints,ypoints,4));
-        tile[2] = new Tile("/Asteroids/Bottom left.png", new Polygon(xpoints,ypoints,3));
+        tile[2] = new Tile("/Asteroids/Center2.png",new Polygon(xpoints,ypoints,4));
+        tile[3] = new Tile("/Asteroids/Center3.png",new Polygon(xpoints,ypoints,4));
+        tile[4] = new Tile("/Asteroids/Bottom left.png", new Polygon(xpoints,ypoints,3));
         xpoints[0] = 0;
         xpoints[1] = 64;
         xpoints[2] = 0;
         ypoints[0] = 0;
         ypoints[1] = 0;
         ypoints[2] = 32;
-        tile[3] = new Tile("/Asteroids/Bottom right.png", new Polygon(xpoints,ypoints,3));
+        tile[5] = new Tile("/Asteroids/Bottom right.png", new Polygon(xpoints,ypoints,3));
         xpoints[0] = 64;
         xpoints[1] = 0;
         xpoints[2] = 64;
         ypoints[0] = 0;
         ypoints[1] = 32;
         ypoints[2] = 32;
-        tile[4] = new Tile("/Asteroids/Top left.png", new Polygon(xpoints,ypoints,3));
+        tile[6] = new Tile("/Asteroids/Top left.png", new Polygon(xpoints,ypoints,3));
         xpoints[0] = 0;
         xpoints[1] = 0;
         xpoints[2] = 64;
         ypoints[0] = 0;
         ypoints[1] = 32;
         ypoints[2] = 32;
-        tile[5] = new Tile("/Asteroids/Top right.png", new Polygon(xpoints,ypoints,3));
+        tile[7] = new Tile("/Asteroids/Top right.png", new Polygon(xpoints,ypoints,3));
 
         //stars
-        tile[6] = new Tile("/Stars/1.png",new Polygon());
-        tile[7] = new Tile("/Stars/2.png",new Polygon());
-        tile[8] = new Tile("/Stars/3.png",new Polygon());
-        tile[9] = new Tile("/Stars/4.png",new Polygon());
+        tile[8] = new Tile("/Stars/1.png",new Polygon());
+        tile[9] = new Tile("/Stars/2.png",new Polygon());
+        tile[10] = new Tile("/Stars/3.png",new Polygon());
+        tile[11] = new Tile("/Stars/4.png",new Polygon());
 
         //read map file
         try {
@@ -87,16 +90,16 @@ public class MapLoader {
             BufferedReader br = new BufferedReader(new InputStreamReader(is));
             int col = 0;
             int row = 0;
-            while (col < gamePanel.mapWidth && row < gamePanel.mapHeight) {
+            while (col < (gamePanel.frameWidth / gamePanel.tileWidth) && row < (gamePanel.frameHeight / gamePanel.tileHeight)) {
                 String line = br.readLine();
 
-                while (col < gamePanel.mapWidth) {
+                while (col < (gamePanel.frameWidth / gamePanel.tileWidth)) {
                     String numbers[] = line.split(",");
                     int num = Integer.parseInt(numbers[col]);
                     starsTileNum[col][row] = num;
                     col ++;
                 }
-                if (col == gamePanel.mapWidth) {
+                if (col == (gamePanel.frameWidth / gamePanel.tileWidth)) {
                     col = 0;
                     row ++;
                 }
