@@ -6,7 +6,7 @@ public class HardPoint {
     public int currentHitPoints;
     int hardpointID;
     
-    public void HardPoint (String t, int hpMax, int id) {
+    public HardPoint (String t, int hpMax, int id) {
         type = t;
         hitPointMax = hpMax;
         currentHitPoints = hpMax;

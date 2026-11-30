@@ -2,7 +2,7 @@ package project;
 
 import java.awt.Rectangle;
 
-@SuppressWarnings("unused")
+
 public class PathingNode {
     
     PathingNode parent;
@@ -12,7 +12,7 @@ public class PathingNode {
     int hCost;
     public int fCost;
     boolean solid;
-    boolean solidFlag;
+    public boolean solidFlag;
     boolean open;
     boolean checked;
     boolean asteroid;

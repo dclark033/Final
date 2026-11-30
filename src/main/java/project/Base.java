@@ -19,6 +19,7 @@ public class Base extends Entity {
     public Base(int i, boolean player, int x, int y) {
         super(i, player, x, y);
         setup();
+        name = "base";
     }
 
     @SuppressWarnings("CallToPrintStackTrace")
@@ -48,16 +49,27 @@ public class Base extends Entity {
     }
 
     private void advanceQueue(GamePanel gamePanel){
-        Entity spawn = new Entity(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
-        spawn.targetLocation.x = gridX +200;
-        spawn.targetLocation.y = gridY;
-        gamePanel.gridNodes[gridX+100][gridY].contained = spawn;
-        queue.remove(0);
+        Entity spawn = null;
+        if (!queue.isEmpty()) {
+            switch (queue.get(0).type) {
+                case "type" -> spawn = new Entity(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
+                case "medium" -> spawn = new Medium(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
+                case "small" -> spawn = new Small(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
+                default -> {}
+            }
+        }
+        if (spawn != null) {
+            spawn.targetLocation.x = gridX +200;
+            spawn.targetLocation.y = gridY;
+            spawn.path = null;
+            gamePanel.gridNodes[gridX+100][gridY].contained = spawn;
+            queue.remove(0);
+        }
     }
 
     public void addToQueue(String unitType){
-        BuildItem item = new BuildItem();
-        if (unitType.equals("type")) {
+        BuildItem item = new BuildItem(unitType);
+        if (unitType.equals("type") || unitType.equals("medium") || unitType.equals("small")) {
             if (queue.size() < 5) {queue.add(item);}
         }
         if (queue.size() == 1) {timer = 120;}
@@ -65,7 +77,12 @@ public class Base extends Entity {
 
     @Override
     public void handleKeyPress(int Key) {
-        if (Key == KeyEvent.VK_Q){addToQueue("type");}
+        switch (Key) {
+            case KeyEvent.VK_Q -> addToQueue("type");
+            case KeyEvent.VK_W -> addToQueue("medium");
+            case KeyEvent.VK_E -> addToQueue("small");
+            default -> {}
+        }
     }
 
     @Override
@@ -99,8 +116,8 @@ class BuildItem {
     public int supplyCost;
     public int buildTime;
 
-    public void BuildItem () {
-        type = "type";
+    public BuildItem (String type) {
+        this.type = type;
         resourceCost = 100;
         supplyCost = 10;
         buildTime = 120;

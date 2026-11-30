@@ -68,7 +68,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         testE3.setOrder(new Patrol(KeyEvent.VK_R, "patrol",new Point(1180,300), new Point (1180, 300), new Point (500,300)));
         gridNodes[500][300].contained = testE3;
         Base testB = new Base(getNextEntityID(), true, 100,300);
-        selected[0] = new Point(100,600);
+        selected[0] = new Point(100,300);
         gridNodes[100][300].contained = testB;
 
         //add enemies
@@ -126,7 +126,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     
     //update logic
     public void update(double delta){
-        ArrayList<int[]> needUpdate = new ArrayList();
+        ArrayList<int[]> needUpdate = new ArrayList<>();
         for (int i=0; i < gridWidth - 1; i++){
             for (int j=0; j < gridHeight; j++){
                 if(gridNodes[i][j].contained != null){
@@ -352,5 +352,9 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     public void playSound () {
         sound.setFile();
         sound.play();
+    }
+
+    public void handleKeyPress (int code) {
+        gridNodes[selected[0].x][selected[0].y].contained.handleKeyPress(code);
     }
 }

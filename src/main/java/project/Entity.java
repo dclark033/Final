@@ -68,7 +68,7 @@ public class Entity {
     public void update(Pathing pathing,double delta, GamePanel gamePanel){
         if (orderChanged) {
             targetLocation = currentOrder.targetLocation;
-            path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);
+            if (targetLocation.x != gridX && targetLocation.y != gridY) {path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);}
             orderChanged = false;
         }
 
@@ -82,7 +82,7 @@ public class Entity {
                 path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);
             }
         }
-        else {move(gamePanel, delta);}
+        if (path != null && path.size() > 1) {move(gamePanel, delta);}
         
         
 
