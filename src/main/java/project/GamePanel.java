@@ -240,11 +240,11 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             if (orderKeyPressed) {
                 if (gridNodes[selected[0].x][selected[0].y].contained != null) {
                     switch (orderKeyCode) {
-                        case KeyEvent.VK_A -> {
+                        case KeyEvent.VK_A : {
                             Attack order = new Attack(orderKeyCode, "atttack", gridPoint, 1);
                             gridNodes[selected[0].x][selected[0].y].contained.setOrder(order);
                         }
-                        case KeyEvent.VK_R -> {
+                        case KeyEvent.VK_R : {
                             Point currentLocation = new Point(gridNodes[selected[0].x][selected[0].y].contained.gridX,
                                                                 gridNodes[selected[0].x][selected[0].y].contained.gridY
                                                             );
@@ -321,11 +321,11 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
         switch (code) {
-            case KeyEvent.VK_NUMPAD2 -> {cameraDown = true;}
-            case KeyEvent.VK_NUMPAD4 -> {cameraLeft = true;}
-            case KeyEvent.VK_NUMPAD6 -> {cameraRight = true;}
-            case KeyEvent.VK_NUMPAD8 -> {cameraUp = true;}
-            default -> {}
+            case KeyEvent.VK_NUMPAD2 : {cameraDown = true;}
+            case KeyEvent.VK_NUMPAD4 : {cameraLeft = true;}
+            case KeyEvent.VK_NUMPAD6 : {cameraRight = true;}
+            case KeyEvent.VK_NUMPAD8 : {cameraUp = true;}
+            default : {}
         }
     }
 
@@ -334,16 +334,16 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         int code = e.getKeyCode();
         //check orders
         switch (code) {
-            case KeyEvent.VK_A -> {orderKeyCode = code; orderKeyPressed = true;}
-            case KeyEvent.VK_R -> {orderKeyCode = code; orderKeyPressed = true;}
+            case KeyEvent.VK_A : {orderKeyCode = code; orderKeyPressed = true;}
+            case KeyEvent.VK_R : {orderKeyCode = code; orderKeyPressed = true;}
         }
         //check camera
         switch (code) {
-            case KeyEvent.VK_NUMPAD2 -> {cameraDown = false;}
-            case KeyEvent.VK_NUMPAD4 -> {cameraLeft = false;}
-            case KeyEvent.VK_NUMPAD6 -> {cameraRight = false;}
-            case KeyEvent.VK_NUMPAD8 -> {cameraUp = false;}
-            default -> {}
+            case KeyEvent.VK_NUMPAD2 : {cameraDown = false;}
+            case KeyEvent.VK_NUMPAD4 : {cameraLeft = false;}
+            case KeyEvent.VK_NUMPAD6 : {cameraRight = false;}
+            case KeyEvent.VK_NUMPAD8 : {cameraUp = false;}
+            default : {}
         }
         //pass to selected entity
         if (gridNodes[selected[0].x][selected[0].y].contained != null) {gridNodes[selected[0].x][selected[0].y].contained.handleKeyPress(code);}

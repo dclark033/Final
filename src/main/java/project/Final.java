@@ -7,8 +7,6 @@ import java.awt.BorderLayout;
 
 import javax.swing.JFrame;
 
-import static com.sun.java.accessibility.util.AWTEventMonitor.addMouseListener;
-
 /**
  *
  * @author Dallin
@@ -28,7 +26,6 @@ public class Final {
 
         //add mouse listener
         gamePanel.addMouseListener(gamePanel);
-        addMouseListener(gamePanel);
         gamePanel.addKeyListener(gamePanel);
 
         //frame setup

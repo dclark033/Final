@@ -52,10 +52,17 @@ public class Base extends Entity {
         Entity spawn = null;
         if (!queue.isEmpty()) {
             switch (queue.get(0).type) {
-                case "type" -> spawn = new Entity(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
-                case "medium" -> spawn = new Medium(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
-                case "small" -> spawn = new Small(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
-                default -> {}
+                case "type":
+                    spawn = new Entity(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
+                    break;
+                case "medium":
+                    spawn = new Medium(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
+                    break;
+                case "small":
+                    spawn = new Small(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
+                    break;
+                default:
+                    break;
             }
         }
         if (spawn != null) {
@@ -76,12 +83,19 @@ public class Base extends Entity {
     }
 
     @Override
-    public void handleKeyPress(int Key) {
-        switch (Key) {
-            case KeyEvent.VK_Q -> addToQueue("type");
-            case KeyEvent.VK_W -> addToQueue("medium");
-            case KeyEvent.VK_E -> addToQueue("small");
-            default -> {}
+    public void handleKeyPress(int key) {
+        switch (key) {
+            case KeyEvent.VK_Q:
+                addToQueue("type");
+                break;
+            case KeyEvent.VK_W:
+                addToQueue("medium");
+                break;
+            case KeyEvent.VK_E:
+                addToQueue("small");
+                break;
+            default:
+                break;
         }
     }
 
