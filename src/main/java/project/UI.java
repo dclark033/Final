@@ -77,57 +77,15 @@ public class UI extends JPanel implements ActionListener {
         orderButtons.add(stop, BorderLayout.CENTER);
         orderButtons.add(move, BorderLayout.CENTER);
 
-        //base unit building buttons
-        JButton large = new JButton();
-        large.setPreferredSize(new Dimension(100, 150));
-        JButton medium = new JButton();
-        medium.setPreferredSize(new Dimension(100, 150));
-        JButton small = new JButton();
-        small.setPreferredSize(new Dimension(100, 150));
-
         //add images to buttons
         attack.setIcon(new ImageIcon(loadImage("/icons/attack.png")));
         attackMove.setIcon(new ImageIcon(loadImage("/icons/attackMove.png")));
         stop.setIcon(new ImageIcon(loadImage("/icons/stop.png")));
         move.setIcon(new ImageIcon(loadImage("/icons/move.png")));
-        large.setIcon(new ImageIcon(loadImage("/triangle/4.png")));
-        medium.setIcon(new ImageIcon(loadImage("/Medium/4.png")));
-        small.setIcon(new ImageIcon(loadImage("/small/4.png")));
-
-        //add action listeners to buttons 
-        large.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                gamePanel.handleKeyPress(KeyEvent.VK_Q);
-            }
-            
-        });
-        medium.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                gamePanel.handleKeyPress(KeyEvent.VK_W);
-            }
-            
-        });
-        small.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                gamePanel.handleKeyPress(KeyEvent.VK_E);
-            }
-            
-        });
 
         //test unitcard 
         addSelected(); 
-        //base buttons
-        if (gamePanel.gridNodes[gamePanel.selected[0].x][gamePanel.selected[0].y].contained.getName().equals("base")) {
-            mainPanel.add(large);
-            mainPanel.add(medium);
-            mainPanel.add(small);
-        }
+        
 
         //update
         Timer t = new Timer(500, this);
@@ -152,13 +110,39 @@ public class UI extends JPanel implements ActionListener {
             int currentHealth = gamePanel.gridNodes[location.x][location.y].contained.currentHealth;
             UnitCard unitCard = new UnitCard(name, maxHealth, currentHealth);
             mainPanel.add(unitCard);
+            //base buttons
+            if (gamePanel.gridNodes[gamePanel.selected[0].x][gamePanel.selected[0].y].contained.getName().equals("base")) {
+                //base unit building buttons
+                JButton large = new JButton();
+                large.setPreferredSize(new Dimension(100, 150));
+                JButton medium = new JButton();
+                medium.setPreferredSize(new Dimension(100, 150));
+                JButton small = new JButton();
+                small.setPreferredSize(new Dimension(100, 150));
+                large.setIcon(new ImageIcon(loadImage("/triangle/4.png").getScaledInstance(100, 50, Image.SCALE_DEFAULT)));
+                medium.setIcon(new ImageIcon(loadImage("/Medium/4.png").getScaledInstance(100, 50, Image.SCALE_DEFAULT)));
+                small.setIcon(new ImageIcon(loadImage("/small/4.png")));
+                //add action listeners to buttons 
+                large.addActionListener((ActionEvent e) -> {
+                    gamePanel.handleKeyPress(KeyEvent.VK_Q);
+                });
+                medium.addActionListener((ActionEvent e) -> {
+                    gamePanel.handleKeyPress(KeyEvent.VK_W);
+                });
+                small.addActionListener((ActionEvent e) -> {
+                    gamePanel.handleKeyPress(KeyEvent.VK_E);
+                });
+                mainPanel.add(large);
+                mainPanel.add(medium);
+                mainPanel.add(small);
+            }
         }
     }
 
     void addResources () {
         JLabel resourcesIcon = new JLabel(new ImageIcon(loadImage("/icons/ingot.png")));
-        JLabel resourcesAmount = new JLabel(" " + gamePanel.resourcesCollected);
-        JLabel time = new JLabel(" " + gamePanel.testDelta);
+        JLabel resourcesAmount = new JLabel("\t" + gamePanel.resourcesCollected);
+        JLabel time = new JLabel("\t" + gamePanel.testDelta);
         resources.add(resourcesIcon);
         resources.add(resourcesAmount);
         resources.add(time);

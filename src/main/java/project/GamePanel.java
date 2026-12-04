@@ -282,12 +282,12 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             Point gridPoint = new Point(cameraPosition.x - (frameWidth / 2) + e.getPoint().x, cameraPosition.y - (frameHeight / 2) + e.getPoint().y);
             if (gridNodes[selected[0].x][selected[0].y].contained != null && clickcooldown <= 0) {
                 gridNodes[selected[0].x][selected[0].y].contained.setOrder(new Move(KeyEvent.VK_M, "move", gridPoint));
-                gridNodes[selected[0].x][selected[0].y].contained.path = pathing.findPath(
-                    gridNodes[selected[0].x][selected[0].y].contained.gridX,
-                    gridNodes[selected[0].x][selected[0].y].contained.gridY,
-                    gridNodes[selected[0].x][selected[0].y].contained.targetLocation.x,
-                    gridNodes[selected[0].x][selected[0].y].contained.targetLocation.y,
-                    gridNodes[selected[0].x][selected[0].y].contained.solidAread);
+                // gridNodes[selected[0].x][selected[0].y].contained.path = pathing.findPath(
+                //     gridNodes[selected[0].x][selected[0].y].contained.gridX,
+                //     gridNodes[selected[0].x][selected[0].y].contained.gridY,
+                //     gridNodes[selected[0].x][selected[0].y].contained.targetLocation.x,
+                //     gridNodes[selected[0].x][selected[0].y].contained.targetLocation.y,
+                //     gridNodes[selected[0].x][selected[0].y].contained.solidAread);
             }
         }
     }
