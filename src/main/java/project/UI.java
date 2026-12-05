@@ -141,8 +141,8 @@ public class UI extends JPanel implements ActionListener {
 
     void addResources () {
         JLabel resourcesIcon = new JLabel(new ImageIcon(loadImage("/icons/ingot.png")));
-        JLabel resourcesAmount = new JLabel("\t" + gamePanel.resourcesCollected);
-        JLabel time = new JLabel("\t" + gamePanel.testDelta);
+        JLabel resourcesAmount = new JLabel("     " + gamePanel.resourcesCollected);
+        JLabel time = new JLabel("     " + gamePanel.testDelta);
         resources.add(resourcesIcon);
         resources.add(resourcesAmount);
         resources.add(time);

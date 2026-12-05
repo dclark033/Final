@@ -69,7 +69,9 @@ public class Pathing {
             Ellipse2D.Double area = new Ellipse2D.Double(positionX, positionY, lengthX, lengthY);
             for (int x=minX; x < maxX; x++) {
                 for (int y=minY; y < maxY; y++) {
-                    if(area.intersects(nodes[x][y].collider)) {nodes[x][y].setAsteroidFlag();}
+                    if (!nodes[x][y].asteroidFlag) {
+                        if(area.intersects(nodes[x][y].collider)) {nodes[x][y].setAsteroidFlag();}
+                    }
                 }
             }
         }
@@ -140,10 +142,12 @@ public class Pathing {
     private void reset() {
         for (int i=0; i < width; i++){
             for (int j=0; j < height; j++){
+                //check all nodes
                 nodes[i][j].reset();
                 int xDistance =Math.abs(nodes[i][j].col - targetNode.col);
                 int yDistance =Math.abs(nodes[i][j].row - targetNode.row);
-                nodes[i][j].hCost =10 * (xDistance + yDistance);
+                nodes[i][j].hCost = 10 * (xDistance + yDistance);
+                //check open and checked
             }
         }
         open = new ArrayList<>();
@@ -169,35 +173,35 @@ public class Pathing {
         while (!reached && steps < width * height / 10) {
             //set costs
             if (currentNode.col-1 >= 0 && currentNode.row-1 >= 0){ //up-left
-                nodes[currentNode.col-1][currentNode.row-1].gCost+=14;
+                nodes[currentNode.col-1][currentNode.row-1].gCost = nodes[currentNode.col][currentNode.row].gCost + 14;
                 nodes[currentNode.col-1][currentNode.row-1].fCost = nodes[currentNode.col-1][currentNode.row-1].gCost + nodes[currentNode.col-1][currentNode.row-1].hCost;
             }
             if (currentNode.col-1 >= 0 && currentNode.row >= 0){ //left
-                nodes[currentNode.col-1][currentNode.row].gCost+=10;
+                nodes[currentNode.col-1][currentNode.row].gCost = nodes[currentNode.col][currentNode.row].gCost + 10;
                 nodes[currentNode.col-1][currentNode.row].fCost = nodes[currentNode.col-1][currentNode.row].gCost + nodes[currentNode.col-1][currentNode.row].hCost;
             }
             if (currentNode.col-1 >= 0 && currentNode.row+1 < height){ //down-left
-                nodes[currentNode.col-1][currentNode.row+1].gCost+=14;
+                nodes[currentNode.col-1][currentNode.row+1].gCost = nodes[currentNode.col][currentNode.row].gCost + 14;
                 nodes[currentNode.col-1][currentNode.row+1].fCost = nodes[currentNode.col-1][currentNode.row+1].gCost + nodes[currentNode.col-1][currentNode.row+1].hCost;
             }
             if (currentNode.col >= 0 && currentNode.row-1 >= 0){ //up
-                nodes[currentNode.col][currentNode.row-1].gCost+=10;
+                nodes[currentNode.col][currentNode.row-1].gCost = nodes[currentNode.col][currentNode.row].gCost + 10;
                 nodes[currentNode.col][currentNode.row-1].fCost = nodes[currentNode.col][currentNode.row-1].gCost + nodes[currentNode.col][currentNode.row-1].hCost;
             }
             if (currentNode.col >= 0 && currentNode.row+1 < height){ //down
-                nodes[currentNode.col][currentNode.row+1].gCost+=10;
+                nodes[currentNode.col][currentNode.row+1].gCost = nodes[currentNode.col][currentNode.row].gCost + 10;
                 nodes[currentNode.col][currentNode.row+1].fCost = nodes[currentNode.col][currentNode.row+1].gCost + nodes[currentNode.col][currentNode.row+1].hCost;
             }
             if (currentNode.col+1 < width && currentNode.row-1 >= 0){ //up-right
-                nodes[currentNode.col+1][currentNode.row-1].gCost+=14;
+                nodes[currentNode.col+1][currentNode.row-1].gCost = nodes[currentNode.col][currentNode.row].gCost + 14;
                 nodes[currentNode.col+1][currentNode.row-1].fCost = nodes[currentNode.col+1][currentNode.row-1].gCost + nodes[currentNode.col+1][currentNode.row-1].hCost;
             }
             if (currentNode.col+1 < width && currentNode.row >= 0){ //right
-                nodes[currentNode.col+1][currentNode.row].gCost+=10;
+                nodes[currentNode.col+1][currentNode.row].gCost = nodes[currentNode.col][currentNode.row].gCost + 10;
                 nodes[currentNode.col+1][currentNode.row].fCost = nodes[currentNode.col+1][currentNode.row].gCost + nodes[currentNode.col+1][currentNode.row].hCost;
             }
             if (currentNode.col+1 < width && currentNode.row+1 < height){ //down-right
-                nodes[currentNode.col+1][currentNode.row+1].gCost+=14;
+                nodes[currentNode.col+1][currentNode.row+1].gCost = nodes[currentNode.col][currentNode.row].gCost + 14;
                 nodes[currentNode.col+1][currentNode.row+1].fCost = nodes[currentNode.col+1][currentNode.row+1].gCost + nodes[currentNode.col+1][currentNode.row+1].hCost;
             }
             search(avoidAsteroids);

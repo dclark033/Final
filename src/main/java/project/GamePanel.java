@@ -82,7 +82,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         gridNodes[4920][2040].contained = testB2;
         
         //add resource nodes
-        ResourceNode testR1 = new ResourceNode(getNextEntityID(), false, 1280, 100);
+        ResourceNode testR1 = new ResourceNode(getNextEntityID(), false, 1180, 100);
         gridNodes[1180][100].contained = testR1;
         ResourceNode testR2 = new ResourceNode(getNextEntityID(), false, 448, 2010);
         gridNodes[448][2010].contained = testR2;
@@ -321,11 +321,23 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
         switch (code) {
-            case KeyEvent.VK_NUMPAD2 : {cameraDown = true;}
-            case KeyEvent.VK_NUMPAD4 : {cameraLeft = true;}
-            case KeyEvent.VK_NUMPAD6 : {cameraRight = true;}
-            case KeyEvent.VK_NUMPAD8 : {cameraUp = true;}
-            default : {}
+            case KeyEvent.VK_NUMPAD2 : {
+                cameraDown = true;
+                break;
+            }
+            case KeyEvent.VK_NUMPAD4 : {
+                cameraLeft = true;
+                break;
+            }
+            case KeyEvent.VK_NUMPAD6 : {
+                cameraRight = true;
+                break;
+            }
+            case KeyEvent.VK_NUMPAD8 : {
+                cameraUp = true;
+                break;
+            }
+            default : {break;}
         }
     }
 

@@ -120,6 +120,10 @@ public class MapLoader {
                     Boolean right = false;
                     Boolean up = false;
                     Boolean down = false;
+                    Boolean upLeft = false;
+                    Boolean upRight = false;
+                    Boolean downLeft = false;
+                    Boolean downRight = false;
                     Boolean inside = false;
                     if (i - 1 > 0 && mapTileNum[i-1][j] != 0) {left = true;}
                     else if (i - 1 <= 0) {left = true;}
@@ -129,17 +133,29 @@ public class MapLoader {
                     else if (j - 1 <= 0) {up = true;}
                     if (j + 1 < gamePanel.mapHeight && mapTileNum[i][j+1] != 0) {down = true;}
                     else if (j + 1 >= gamePanel.mapWidth) {down = true;}
-                    if (left && right && down && up) {inside = true;}
+                    if (i-1 > 0 && j-1 > 0 && mapTileNum[i-1][j-1] != 0) { upLeft = true;}
+                    else if (i-1 <= 0 || j-1 <= 0) {upLeft = true;}
+                    if (i-1 > 0 && j+1 < gamePanel.mapHeight && mapTileNum[i-1][j+1] != 0) { downLeft = true;}
+                    else if (i-1 <= 0 || j+1 >= gamePanel.mapHeight) {downLeft = true;}
+                    if (i+1 < gamePanel.mapWidth && j-1 > 0 && mapTileNum[i+1][j-1] != 0) { upRight = true;}
+                    else if (i+1 > gamePanel.mapWidth || j-1 <= 0) {upRight = true;}
+                    if (i+1 < gamePanel.mapWidth && j+1 < gamePanel.mapHeight && mapTileNum[i+1][j+1] != 0) { downRight = true;}
+                    else if (i+1 >= gamePanel.mapWidth || j+1 >= gamePanel.mapHeight) {downRight = true;}
+                    if (left && right && down && up && upLeft && upRight && downLeft && downRight) {inside = true;}
                     if (inside) {}
-                    else if (!right && !up) {
+                    else if (mapTileNum[i][j] != 6 && (!up || !left)) {
                         Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[2], tile[mapTileNum[i][j]].solidArea.ypoints[2]);
                         pathing.corners.add(vertex);
                     }
-                    else if (!left && !down) {
+                    else if (mapTileNum[i][j] != 4 && (!left || !down)) {
                         Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[0], tile[mapTileNum[i][j]].solidArea.ypoints[0]);
                         pathing.corners.add(vertex);
                     }
-                    else if (!right && !up) {
+                    else if (mapTileNum[i][j] != 7 && (!up || !right)) {
+                        Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[2], tile[mapTileNum[i][j]].solidArea.ypoints[2]);
+                        pathing.corners.add(vertex);
+                    }
+                    else if (mapTileNum[i][j] != 5 && (!right || !down)) {
                         Point vertex = new Point(tile[mapTileNum[i][j]].solidArea.xpoints[2], tile[mapTileNum[i][j]].solidArea.ypoints[2]);
                         pathing.corners.add(vertex);
                     }
