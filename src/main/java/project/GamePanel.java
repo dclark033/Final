@@ -217,7 +217,10 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             if (startPoint[0] == selected[0].x && startPoint[1] == selected[0].y) {
                 selected[0].x = endPoint[0];
                 selected[0].y = endPoint[1];
-            }   
+            }
+            if (gridNodes[endPoint[0]][endPoint[1]].contained.gridX != endPoint[0] || gridNodes[endPoint[0]][endPoint[1]].contained.gridY != endPoint[1]) {
+                System.out.println("mismatch grid x:" + endPoint[0] + " Y:" + endPoint[1] + "entity x:" + gridNodes[endPoint[0]][endPoint[1]].contained.gridX + " y:" + gridNodes[endPoint[0]][endPoint[1]].contained.gridY);
+            }
         }
     }
     

@@ -57,7 +57,11 @@ public class Projectile extends Entity{
     }
 
     @Override
-    public void draw (Graphics2D graphics, GamePanel gamePanel){graphics.drawImage(images[0], gridX - (images[0].getWidth() / 2), gridY- (images[0].getHeight() / 2), null);}
+    public void draw (Graphics2D graphics, GamePanel gamePanel){
+        int screenX = gridX - gamePanel.cameraPosition.x + (gamePanel.frameWidth / 2);
+        int screenY = gridY - gamePanel.cameraPosition.y + (gamePanel.frameHeight / 2);
+        graphics.drawImage(images[0], screenX - (images[0].getWidth() / 2), screenY - (images[0].getHeight() / 2), null);
+    }
 
     Point findTarget (GamePanel gamePanel) {
         int targetX = -999;

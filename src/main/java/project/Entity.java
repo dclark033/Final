@@ -91,7 +91,7 @@ public class Entity {
         int targetID = -1;
         if(enemyLocation.x != -999 && enemyLocation.y != -999){targetID = gamePanel.gridNodes[enemyLocation.x][enemyLocation.y].contained.id;}
         if(targetID != -1 && playerUnit && cooldown <= 0){
-            gamePanel.gridNodes[gridX+1][gridY+1].contained = new Projectile(gamePanel.getNextEntityID(), true, gridX+1, gridY+1, 10, targetID, -999);
+            gamePanel.gridNodes[gridX+1][gridY+1].contained = new Projectile(gamePanel.getNextEntityID(), playerUnit, gridX+1, gridY+1, 10, targetID, -999);
             gamePanel.gridNodes[gridX+1][gridY+1].contained.targetLocation.x = enemyLocation.x;
             gamePanel.gridNodes[gridX+1][gridY+1].contained.targetLocation.y = enemyLocation.y;
             gamePanel.gridNodes[gridX+1][gridY+1].contained.setOrder(new Move(KeyEvent.VK_M, "move", enemyLocation));
