@@ -13,6 +13,8 @@ class ResourceNode extends Entity {
     BufferedImage image;
     int captureTimer = 500;
     int resourceTimer = 120;
+    int captureDistance = 600;
+    Ellipse2D.Float captureArea = new Ellipse2D.Float(gridX - (captureDistance/2), gridY - (captureDistance / 4), captureDistance, captureDistance / 2);
 
     public ResourceNode(int entityID, boolean player, int entityX, int entityY) {
         super(entityID, player, entityX, entityY);
@@ -45,7 +47,7 @@ class ResourceNode extends Entity {
                 for (int i = gridX - 200; i < gridX + 200; i++) {
                     for (int j = gridY - 200; j < gridY + 200; j++) {
                         if (i > 0 && i < gamePanel.gridWidth && j > 0 && j < gamePanel.gridHeight && gamePanel.gridNodes[i][j].contained != null && gamePanel.gridNodes[i][j].contained.playerUnit) {
-                            playerUnitInArea = true;
+                            if (captureArea.intersects(gamePanel.gridNodes[i][j].contained.solidAread.getBounds())) {playerUnitInArea = true;}
                         }
                     }
                 }
@@ -69,7 +71,10 @@ class ResourceNode extends Entity {
         Ellipse2D.Double screenSolid = new Ellipse2D.Double(screenX - (width*0.75/2), screenY - (height*0.75/2), (width*0.75), (height*0.75));
         if (this.playerUnit) {graphics.setColor(Color.GREEN);}
         else {graphics.setColor(Color.ORANGE);}
-        if (gamePanel.selected[0].x == gridX && gamePanel.selected[0].y == gridY) {graphics.draw(screenSolid);}
+        if (gamePanel.selected[0].x == gridX && gamePanel.selected[0].y == gridY) {
+            graphics.draw(screenSolid);
+            graphics.draw(captureArea);
+        }
         graphics.setColor(Color.GRAY);
         graphics.drawImage(image, screenX - (image.getWidth() / 2), screenY- (image.getHeight() / 2), null);
     }

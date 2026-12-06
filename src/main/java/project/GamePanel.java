@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.MouseInfo;
 import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
@@ -40,6 +41,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     boolean cameraDown = false;
     Boolean orderKeyPressed = false;
     int orderKeyCode = KeyEvent.VK_M;
+    int cameraSpeed = 40;
 
     //test runspeed
     public String testDelta = "";
@@ -82,8 +84,8 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         gridNodes[4920][2040].contained = testB2;
         
         //add resource nodes
-        ResourceNode testR1 = new ResourceNode(getNextEntityID(), false, 1180, 100);
-        gridNodes[1180][100].contained = testR1;
+        ResourceNode testR1 = new ResourceNode(getNextEntityID(), false, 1300, 100);
+        gridNodes[1300][100].contained = testR1;
         ResourceNode testR2 = new ResourceNode(getNextEntityID(), false, 448, 2010);
         gridNodes[448][2010].contained = testR2;
         ResourceNode testR3 = new ResourceNode(getNextEntityID(), false, 4672, 230);
@@ -126,6 +128,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     
     //update logic
     public void update(double delta){
+        //update units
         ArrayList<int[]> needUpdate = new ArrayList<>();
         for (int i=0; i < gridWidth - 1; i++){
             for (int j=0; j < gridHeight; j++){
@@ -139,10 +142,29 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             if (location[0] != gridNodes[location[0]][location[1]].contained.gridX && location[1] != gridNodes[location[0]][location[1]].contained.gridY) {System.err.println("mismatch");}
             gridNodes[location[0]][location[1]].update(pathing,delta,this);
         }
-        if (cameraUp && cameraPosition.y > (frameHeight / 2) + 10) {cameraPosition.y-= 10;}
-        if (cameraDown && cameraPosition.y < gridHeight - (frameHeight / 2) - 10) {cameraPosition.y+= 10;}
-        if (cameraLeft && cameraPosition.x > (frameWidth / 2) + 10) {cameraPosition.x-= 10;}
-        if (cameraRight && cameraPosition.x < gridWidth - (frameWidth / 2) - 10) {cameraPosition.x+= 10;}
+
+        //update frame size
+        frameHeight = this.getHeight();
+        frameWidth = this.getWidth();
+
+        //check if mouse at edge of screen
+         int mouseX = MouseInfo.getPointerInfo().getLocation().x;
+        int mouseY = MouseInfo.getPointerInfo().getLocation().y;
+        Boolean mouseLeft = false;
+        Boolean mouseRight = false;
+        Boolean mouseUp = false;
+        Boolean mouseDown = false;
+        if (mouseX <= 30 && mouseY > 20) {mouseLeft = true;}
+        if (mouseX >= frameWidth - 30 && mouseY > 20) {mouseRight = true;}
+        if (mouseY <= 60 && mouseY > 20) {mouseUp = true;}
+        if (mouseY >= frameHeight - 30 && mouseY < frameHeight + 20) {mouseDown = true;}
+        
+
+        //move camera
+        if ((cameraUp || mouseUp) && cameraPosition.y > (frameHeight / 2) + cameraSpeed) {cameraPosition.y-= 10;}
+        if ((cameraDown || mouseDown) && cameraPosition.y < gridHeight - (frameHeight / 2) - cameraSpeed) {cameraPosition.y+= 10;}
+        if ((cameraLeft || mouseLeft) && cameraPosition.x > (frameWidth / 2) + cameraSpeed) {cameraPosition.x-= 10;}
+        if ((cameraRight || mouseRight) && cameraPosition.x < gridWidth - (frameWidth / 2) - cameraSpeed) {cameraPosition.x+= 10;}
     }
     
     //draw
@@ -282,12 +304,6 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
             Point gridPoint = new Point(cameraPosition.x - (frameWidth / 2) + e.getPoint().x, cameraPosition.y - (frameHeight / 2) + e.getPoint().y);
             if (gridNodes[selected[0].x][selected[0].y].contained != null && clickcooldown <= 0) {
                 gridNodes[selected[0].x][selected[0].y].contained.setOrder(new Move(KeyEvent.VK_M, "move", gridPoint));
-                // gridNodes[selected[0].x][selected[0].y].contained.path = pathing.findPath(
-                //     gridNodes[selected[0].x][selected[0].y].contained.gridX,
-                //     gridNodes[selected[0].x][selected[0].y].contained.gridY,
-                //     gridNodes[selected[0].x][selected[0].y].contained.targetLocation.x,
-                //     gridNodes[selected[0].x][selected[0].y].contained.targetLocation.y,
-                //     gridNodes[selected[0].x][selected[0].y].contained.solidAread);
             }
         }
     }

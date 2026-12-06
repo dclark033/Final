@@ -42,24 +42,14 @@ public class Projectile extends Entity{
     @Override
     public void update (Pathing pathing,double delta, GamePanel gamePanel) {
         if (path == null) {
-            for (int i = 0; i < gamePanel.gridWidth; i++) {
-                for (int j = 0; j < gamePanel.gridHeight; j++) {
-                    if (gamePanel.gridNodes[i][j].contained != null && gamePanel.gridNodes[i][j].contained.id == targetId) {
-                        path = pathing.findPath(gridX, gridY, gamePanel.gridNodes[i][j].contained.gridX, gamePanel.gridNodes[i][j].contained.gridY, solidAread);
-                        targetLocation.x = gamePanel.gridNodes[i][j].contained.gridX-1;
-                        targetLocation.y = gamePanel.gridNodes[i][j].contained.gridY-1;
-                    }         
-                }
-            }
+            path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);
         }
         else {
             this.move(gamePanel, delta);
         }
         Point targetPoint = findTarget(gamePanel);
-        Entity target = gamePanel.gridNodes[targetPoint.x][targetPoint.y].contained;
-        Ellipse2D.Float targetSolidArea = target.solidAread;
-        if (checkCollision(targetSolidArea)) {
-            target.handleDamage(damage, targetHardpointID);
+        if (checkCollision(gamePanel.gridNodes[targetPoint.x][targetPoint.y].contained.getSolidArea())) {
+            gamePanel.gridNodes[targetPoint.x][targetPoint.y].contained.handleDamage(damage, targetHardpointID);
             lifeTime = 0;
         }
         lifeTime = (int) (lifeTime - (1 * delta));

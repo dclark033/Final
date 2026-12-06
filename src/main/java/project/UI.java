@@ -4,9 +4,13 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Point;
+import java.awt.Polygon;
+import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -24,10 +28,11 @@ public class UI extends JPanel implements ActionListener {
     GamePanel gamePanel;
     int width = 2560;
     int height = 320;
-    JPanel miniMap;
+    MiniMap miniMap;
     JPanel orderButtons;
     JPanel mainPanel;
     JPanel resources;
+    JPanel unitsFrame;
 
     @SuppressWarnings("Convert2Lambda")
     public UI (GamePanel g) {
@@ -36,31 +41,38 @@ public class UI extends JPanel implements ActionListener {
         this.setPreferredSize(new Dimension(width, height));
         this.setBackground(Color.DARK_GRAY);
         this.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        this.gamePanel = g;
+        gamePanel = g;
 
         //setup sub-containers
-        this.resources = new JPanel();
-        resources.setPreferredSize(new Dimension(width, 20));
-        resources.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
-
-        this.miniMap = new JPanel();
-        miniMap.setPreferredSize(new Dimension(300,300));
+        miniMap = new MiniMap(gamePanel);
+        miniMap.setPreferredSize(new Dimension(320,320));
         miniMap.setBackground(Color.BLACK);
 
-        this.orderButtons = new JPanel();
+        mainPanel = new JPanel();
+        mainPanel.setPreferredSize(new Dimension(width-320, 320));
+        mainPanel.setBackground(Color.BLACK);
+        mainPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
+
+        resources = new JPanel();
+        resources.setPreferredSize(new Dimension(width - 320, 20));
+        resources.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
+
+        orderButtons = new JPanel();
         orderButtons.setPreferredSize(new Dimension(100,300));
         orderButtons.setBackground(Color.DARK_GRAY);
         orderButtons.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
-        this.mainPanel = new JPanel();
-        mainPanel.setPreferredSize(new Dimension(width-300-100, 300));
-        mainPanel.setBackground(Color.GRAY);
-        mainPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        unitsFrame = new JPanel();
+        unitsFrame.setPreferredSize(new Dimension(width-320-100, 300));
+        unitsFrame.setBackground(Color.GRAY);
+        unitsFrame.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
+
+        mainPanel.add(resources);
+        mainPanel.add(orderButtons);
+        mainPanel.add(unitsFrame);
 
         //add sub-containers to UI container
-        this.add(resources);
         this.add(miniMap);
-        this.add(orderButtons);
         this.add(mainPanel);
 
         //add buttons to button container
@@ -109,7 +121,7 @@ public class UI extends JPanel implements ActionListener {
             int maxHealth = gamePanel.gridNodes[location.x][location.y].contained.maxHealth;
             int currentHealth = gamePanel.gridNodes[location.x][location.y].contained.currentHealth;
             UnitCard unitCard = new UnitCard(name, maxHealth, currentHealth);
-            mainPanel.add(unitCard);
+            unitsFrame.add(unitCard);
             //base buttons
             if (gamePanel.gridNodes[gamePanel.selected[0].x][gamePanel.selected[0].y].contained.getName().equals("base")) {
                 //base unit building buttons
@@ -132,9 +144,9 @@ public class UI extends JPanel implements ActionListener {
                 small.addActionListener((ActionEvent e) -> {
                     gamePanel.handleKeyPress(KeyEvent.VK_E);
                 });
-                mainPanel.add(large);
-                mainPanel.add(medium);
-                mainPanel.add(small);
+                unitsFrame.add(large);
+                unitsFrame.add(medium);
+                unitsFrame.add(small);
             }
         }
     }
@@ -154,7 +166,7 @@ public class UI extends JPanel implements ActionListener {
         addResources();
 
         //update mainPanel
-        mainPanel.removeAll();
+        unitsFrame.removeAll();
         addSelected();
 
         //trigger repaint
@@ -195,5 +207,73 @@ class UnitCard extends JPanel {
             e.printStackTrace();
         }
         return img;
+    }
+}
+
+class MiniMap extends JPanel {
+    GamePanel gamePanel;
+    public MiniMap (GamePanel g) {
+        gamePanel = g;
+    }
+
+    @Override 
+    public void paintComponent (Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D)g;
+
+        //draw tiles
+        g2.setColor(new Color(46,22,5));
+        for (int i = 0; i < gamePanel.mapWidth; i++) {
+            for (int j = 0; j < gamePanel.mapHeight; j++) {
+                if (gamePanel.mapLoader.mapTileNum[i][j] == 1 || gamePanel.mapLoader.mapTileNum[i][j] == 2 || gamePanel.mapLoader.mapTileNum[i][j] == 3) {
+                    g2.draw(new Rectangle(i * 4, j * 2, 4, 2));
+                }
+                if (gamePanel.mapLoader.mapTileNum[i][j] == 4) {
+                    int[] xpoints = {0,4,4};
+                    int[] ypoints = {0,0,2};
+                    Polygon triangle = new Polygon(xpoints,ypoints,3);
+                    triangle.translate(i * 4, j * 2);
+                    g2.draw(triangle);
+                }
+                if (gamePanel.mapLoader.mapTileNum[i][j] == 5) {
+                    int[] xpoints = {0,4,0};
+                    int[] ypoints = {0,0,2};
+                    Polygon triangle = new Polygon(xpoints,ypoints,3);
+                    triangle.translate(i * 4, j * 2);
+                    g2.draw(triangle);
+                }
+                if (gamePanel.mapLoader.mapTileNum[i][j] == 6) {
+                    int[] xpoints = {4,0,4};
+                    int[] ypoints = {0,2,2};
+                    Polygon triangle = new Polygon(xpoints,ypoints,3);
+                    triangle.translate(i * 4, j * 2);
+                    g2.draw(triangle);
+                }
+                if (gamePanel.mapLoader.mapTileNum[i][j] == 7) {
+                    int[] xpoints = {0,0,4};
+                    int[] ypoints = {0,2,2};
+                    Polygon triangle = new Polygon(xpoints,ypoints,3);
+                    triangle.translate(i * 4, j * 2);
+                    g2.draw(triangle);
+                }
+            }
+        }
+        //draw units
+        g2.setColor(Color.gray);
+        for (int i = 0; i < gamePanel.gridWidth; i++) {
+            for (int j = 0; j < gamePanel.gridHeight; j++) {
+                if (gamePanel.gridNodes[i][j].contained != null) {
+                    if (gamePanel.gridNodes[i][j].contained.playerUnit) {g2.setColor(Color.GREEN);}
+                    else if (!gamePanel.gridNodes[i][j].contained.playerUnit && gamePanel.gridNodes[i][j].contained.getName().equals("resourceNode")) {g2.setColor(Color.orange);}
+                    else {g2.setColor(Color.red);}
+                    if (gamePanel.gridNodes[i][j].contained.visible) {
+                        g2.draw(new Rectangle(i / 16, j / 16, 1, 1));
+                    }
+                    g2.setColor(Color.gray);
+                }
+            }
+        }
+
+        g2.dispose();
     }
 }

@@ -92,6 +92,9 @@ public class Entity {
         if(enemyLocation.x != -999 && enemyLocation.y != -999){targetID = gamePanel.gridNodes[enemyLocation.x][enemyLocation.y].contained.id;}
         if(targetID != -1 && playerUnit && cooldown <= 0){
             gamePanel.gridNodes[gridX+1][gridY+1].contained = new Projectile(gamePanel.getNextEntityID(), true, gridX+1, gridY+1, 10, targetID, -999);
+            gamePanel.gridNodes[gridX+1][gridY+1].contained.targetLocation.x = enemyLocation.x;
+            gamePanel.gridNodes[gridX+1][gridY+1].contained.targetLocation.y = enemyLocation.y;
+            gamePanel.gridNodes[gridX+1][gridY+1].contained.setOrder(new Move(KeyEvent.VK_M, "move", enemyLocation));
             gamePanel.playSound();
             cooldown = 100;
         }
@@ -186,7 +189,7 @@ public class Entity {
         if (maxY > gamePanel.gridHeight){maxY = gamePanel.gridHeight;}
         for (int i = minX; i < maxX; i++){
             for (int j = minY; j < maxY; j++){
-                if (gamePanel.gridNodes[i][j].contained != null && !gamePanel.gridNodes[i][j].contained.playerUnit && !gamePanel.gridNodes[i][j].contained.getName().equals("resourceNode")){
+                if (gamePanel.gridNodes[i][j].contained != null && gamePanel.gridNodes[i][j].contained.playerUnit != playerUnit && !gamePanel.gridNodes[i][j].contained.getName().equals("resourceNode")){
                     target.x = gamePanel.gridNodes[i][j].contained.gridX;
                     target.y = gamePanel.gridNodes[i][j].contained.gridY;
                     break;
