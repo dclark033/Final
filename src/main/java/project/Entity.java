@@ -72,16 +72,16 @@ public class Entity {
             orderChanged = false;
         }
 
-        if (path == null) {
-            path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);
-        }
-        
         if (gridX == targetLocation.x && gridY == targetLocation.y){
             if (currentOrder.getCode() == KeyEvent.VK_R) {
                 targetLocation = currentOrder.reachedLocation(new Point(gridX,gridY));
                 path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);
             }
         }
+        else if (path == null) {
+            path = pathing.findPath(gridX, gridY, targetLocation.x, targetLocation.y, solidAread);
+        }
+        
         if (path != null && path.size() > 1) {move(gamePanel, delta);}
         
         

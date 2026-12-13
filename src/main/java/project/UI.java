@@ -78,22 +78,37 @@ public class UI extends JPanel implements ActionListener {
         //add buttons to button container
         JButton attack = new JButton();
         attack.setPreferredSize(new Dimension(100, 300/4));
-        JButton attackMove = new JButton();
-        attackMove.setPreferredSize(new Dimension(100, 300/4));
+        JButton patrol = new JButton();
+        patrol.setPreferredSize(new Dimension(100, 300/4));
         JButton stop = new JButton();
         stop.setPreferredSize(new Dimension(100, 300/4));
         JButton move = new JButton();
         move.setPreferredSize(new Dimension(100, 300/4));
         orderButtons.add(attack, BorderLayout.CENTER);
-        orderButtons.add(attackMove, BorderLayout.CENTER);
+        orderButtons.add(patrol, BorderLayout.CENTER);
         orderButtons.add(stop, BorderLayout.CENTER);
         orderButtons.add(move, BorderLayout.CENTER);
 
         //add images to buttons
         attack.setIcon(new ImageIcon(loadImage("/icons/attack.png")));
-        attackMove.setIcon(new ImageIcon(loadImage("/icons/attackMove.png")));
+        patrol.setIcon(new ImageIcon(loadImage("/icons/attackMove.png")));
         stop.setIcon(new ImageIcon(loadImage("/icons/stop.png")));
         move.setIcon(new ImageIcon(loadImage("/icons/move.png")));
+
+        //add actionlisteners to order buttons
+        attack.addActionListener((ActionEvent e) -> {
+                    gamePanel.handleKeyPress(KeyEvent.VK_A);
+                });
+        stop.addActionListener((ActionEvent e) -> {
+                    gamePanel.handleKeyPress(KeyEvent.VK_S);
+                });
+        patrol.addActionListener((ActionEvent e) -> {
+                    gamePanel.handleKeyPress(KeyEvent.VK_R);
+                });
+        move.addActionListener((ActionEvent e) -> {
+                    gamePanel.handleKeyPress(KeyEvent.VK_M);
+                });
+
 
         //test unitcard 
         addSelected(); 

@@ -268,6 +268,7 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
                         case KeyEvent.VK_A : {
                             Attack order = new Attack(orderKeyCode, "atttack", gridPoint, 1);
                             gridNodes[selected[0].x][selected[0].y].contained.setOrder(order);
+                            break;
                         }
                         case KeyEvent.VK_R : {
                             Point currentLocation = new Point(gridNodes[selected[0].x][selected[0].y].contained.gridX,
@@ -275,6 +276,16 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
                                                             );
                             Patrol order = new Patrol(orderKeyCode, "patrol", selected[0], gridPoint, currentLocation);
                             gridNodes[selected[0].x][selected[0].y].contained.setOrder(order);
+                            break;
+                        }
+                        case KeyEvent.VK_S : {
+                            gridNodes[selected[0].x][selected[0].y].contained.handleKeyPress(KeyEvent.VK_S);
+                            break;
+                        }
+                        case KeyEvent.VK_M : {
+                            Move order = new Move(orderKeyCode, "move", gridPoint);
+                            gridNodes[selected[0].x][selected[0].y].contained.setOrder(order);
+                            break;
                         }
                     }
                 }
@@ -365,8 +376,9 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
         int code = e.getKeyCode();
         //check orders
         switch (code) {
-            case KeyEvent.VK_A : {orderKeyCode = code; orderKeyPressed = true;}
-            case KeyEvent.VK_R : {orderKeyCode = code; orderKeyPressed = true;}
+            case KeyEvent.VK_A : {orderKeyCode = code; orderKeyPressed = true; break;}
+            case KeyEvent.VK_R : {orderKeyCode = code; orderKeyPressed = true; break;}
+            case KeyEvent.VK_M : {orderKeyCode = code; orderKeyPressed = true; break;}
         }
         //check camera
         switch (code) {
@@ -386,6 +398,15 @@ public class GamePanel extends JPanel implements Runnable, MouseInputListener, K
     }
 
     public void handleKeyPress (int code) {
-        gridNodes[selected[0].x][selected[0].y].contained.handleKeyPress(code);
+        switch (code) {
+            case KeyEvent.VK_A : {orderKeyCode = code; orderKeyPressed = true;}
+            case KeyEvent.VK_S : {
+                gridNodes[selected[0].x][selected[0].y].contained.handleKeyPress(KeyEvent.VK_S);
+                orderKeyPressed = false;
+            }
+            case KeyEvent.VK_R : {orderKeyCode = code; orderKeyPressed = true;}
+            case KeyEvent.VK_M : {orderKeyCode = code; orderKeyPressed = true;}
+        }
+        
     }
 }
