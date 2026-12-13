@@ -177,6 +177,8 @@ public class Entity {
 
     public int getCurrentHealth () {return currentHealth;}
 
+    public int getTimer () {return -1;}
+
     Point checkForTarget (int range, GamePanel gamePanel) {
         Point target = new Point(-999, -999);
         int minX = gridX - visionRadius;

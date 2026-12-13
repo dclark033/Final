@@ -135,8 +135,8 @@ public class UI extends JPanel implements ActionListener {
             String name = gamePanel.gridNodes[location.x][location.y].contained.getName();
             int maxHealth = gamePanel.gridNodes[location.x][location.y].contained.maxHealth;
             int currentHealth = gamePanel.gridNodes[location.x][location.y].contained.currentHealth;
-            UnitCard unitCard = new UnitCard(name, maxHealth, currentHealth);
-            unitsFrame.add(unitCard);
+            
+            
             //base buttons
             if (gamePanel.gridNodes[gamePanel.selected[0].x][gamePanel.selected[0].y].contained.getName().equals("base")) {
                 //base unit building buttons
@@ -159,9 +159,16 @@ public class UI extends JPanel implements ActionListener {
                 small.addActionListener((ActionEvent e) -> {
                     gamePanel.handleKeyPress(KeyEvent.VK_E);
                 });
+                int percent = (120 - gamePanel.gridNodes[gamePanel.selected[0].x][gamePanel.selected[0].y].contained.getTimer()) / 120;
+                UnitCard unitCard = new UnitCard(name, maxHealth, currentHealth, percent);
+                unitsFrame.add(unitCard);
                 unitsFrame.add(large);
                 unitsFrame.add(medium);
                 unitsFrame.add(small);
+            }
+            else {
+                UnitCard unitCard = new UnitCard(name, maxHealth, currentHealth, -1);
+                unitsFrame.add(unitCard);
             }
         }
     }
@@ -199,9 +206,10 @@ class UnitCard extends JPanel {
     JLabel unitIcon;
     JProgressBar healthBar;
     JLabel text;
+    JProgressBar queue;
 
-    public UnitCard (String name, int healthMax, int healthCurrent) {
-        this.setLayout(new GridLayout(3, 1));
+    public UnitCard (String name, int healthMax, int healthCurrent, int percent) {
+        this.setLayout(new GridLayout(4, 1));
         this.setPreferredSize(new Dimension(100,150));
         text = new JLabel(name, JLabel.CENTER);
         healthBar = new JProgressBar(0, healthMax);
@@ -211,6 +219,10 @@ class UnitCard extends JPanel {
         this.add(unitIcon);
         this.add(text);
         this.add(healthBar);
+        if (percent != -1) {
+            queue = new JProgressBar(percent, 100);
+            this.add(queue);
+        }
     }
 
     @SuppressWarnings("CallToPrintStackTrace")

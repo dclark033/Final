@@ -36,7 +36,7 @@ public class Base extends Entity {
         this.name = "base";
         Ellipse2D.Float ellipse = new Ellipse2D.Float(gridX - (float) (width*0.75/2), gridY - (float) (height*0.75/2), (float) (width*0.75), (float) (height*0.75));
         this.setSolidAread(ellipse);
-        timer = 120;
+        timer = 60;
     }
 
     private void handleTimer(GamePanel gamePanel, double delta){
@@ -52,7 +52,7 @@ public class Base extends Entity {
         Entity spawn = null;
         if (!queue.isEmpty()) {
             switch (queue.get(0).type) {
-                case "type":
+                case "large":
                     spawn = new Entity(gamePanel.getNextEntityID(), playerUnit, gridX+100, gridY);
                     break;
                 case "medium":
@@ -74,9 +74,14 @@ public class Base extends Entity {
         }
     }
 
+    @Override
+    public int getTimer () {
+        return timer;
+    }
+
     public void addToQueue(String unitType){
         BuildItem item = new BuildItem(unitType);
-        if (unitType.equals("type") || unitType.equals("medium") || unitType.equals("small")) {
+        if (unitType.equals("large") || unitType.equals("medium") || unitType.equals("small")) {
             if (queue.size() < 5) {queue.add(item);}
         }
         if (queue.size() == 1) {timer = 120;}
@@ -86,7 +91,7 @@ public class Base extends Entity {
     public void handleKeyPress(int key) {
         switch (key) {
             case KeyEvent.VK_Q:
-                addToQueue("type");
+                addToQueue("large");
                 break;
             case KeyEvent.VK_W:
                 addToQueue("medium");
